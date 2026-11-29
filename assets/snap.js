@@ -74,7 +74,24 @@
     var act = document.querySelector('#lgcard .lgc.act');
     var lg = { lc: 'リトルカップ', gl: 'スーパーリーグ', ul: 'ハイパーリーグ', ml: 'マスターリーグ', gu: 'スーパー＋ハイパー両立', ga: 'メガ スーパー＋ハイパー＋メガ前 ハイパー' }[act && act.getAttribute('data-lg')] || '';
     var srt = document.querySelector('.srt.act[data-s="atk"]') ? '攻撃優先順' : '個体値順';
-    return { title: nm, ctx: [lg, srt + ' TOP10'].filter(Boolean), file: nm + '_' + lg + '_' + srt };
+    // 計算の前提のうち既定(野生・PL上限50)から変えたものを、条件の行の右にピルで出す(2026-11-29タダシさん指示「交換の順位を保存したら設定が画像に出ない」)
+    var pills = [], src = document.querySelector('.src.act'), cap = document.querySelector('.cap.act');
+    if (src && src.getAttribute('data-floor') !== '0') {
+      var sm = src.querySelector('small'), sname = src.textContent.replace(sm ? sm.textContent : '', '').trim();
+      if (src.getAttribute('data-floor') === 't') {
+        var fl = document.querySelector('.fl.act small');
+        sname = '交換' + (fl ? '・' + fl.textContent.trim() : '');
+      }
+      var floorTxt = (src.querySelector('small') || {}).textContent || '';
+      var fm = (floorTxt.match(/\d+/) || [''])[0];
+      try { if (typeof state.floor === 'number') fm = state.floor; } catch (e) {}   // 交換は仲良し度で1〜5に変わるので、いまの値を使う
+      pills.push(sname.replace(/\s+/g, '') + '（最低' + fm + '）');
+    }
+    if (cap && cap.getAttribute('data-cap') !== '50') {
+      var cs = cap.querySelector('small');
+      pills.push('PL上限' + cap.getAttribute('data-cap') + (cs ? '（' + cs.textContent.replace(/\s+/g, '') + '）' : ''));
+    }
+    return { title: nm, ctx: [lg, srt + ' TOP10'].filter(Boolean), pillsR: pills, file: nm + '_' + lg + '_' + srt + (pills.length ? '_' + pills.join('_') : '') };
   }
 
   // ---------------------------------------------------------------- ファイルを data: にする
@@ -566,7 +583,17 @@
     cv0.font = '700 17px ' + JP;
     // 右上のロゴ・gonavi.jp と重ならないよう、その手前で折り返す（2026-09-17・個体値チェッカーでSCPが重なった）
     var ctxLines = ctxs.length ? wrapCtx(cv0, ctxs, dev ? W : W - BRAND_W) : [];
-    var headH = 28 + (eyebrow ? 22 : 0) + 38 + (ctxLines.length ? 10 + ctxLines.length * 26 : 0) + (tags.length ? 14 + 30 : 0) + 22;
+    // 右寄せのピル(個体値チェッカーの計算の前提など)。条件の最後の行の右に入らなければ、その下の行に左寄せ
+    var pillsR = (hd && hd.pillsR) || [];
+    var pRW = 0;
+    if (pillsR.length) {
+      cv0.font = '800 13px ' + JP;
+      pillsR.forEach(function (t, i) { pRW += cv0.measureText(t).width + 22 + (i ? 8 : 0); });
+      cv0.font = '700 17px ' + JP;
+    }
+    var lastW = ctxLines.length ? cv0.measureText(ctxLines[ctxLines.length - 1]).width : 0;
+    var pillsInline = pillsR.length && ctxLines.length && (lastW + 24 + pRW <= W);
+    var headH = 28 + (eyebrow ? 22 : 0) + 38 + (ctxLines.length ? 10 + ctxLines.length * 26 : 0) + (tags.length ? 14 + 30 : 0) + (pillsR.length && !pillsInline ? 12 + 30 : 0) + 22;
     var footH = 26;
     var TH = headH + content.h + footH;
     var cv = document.createElement('canvas');
@@ -599,7 +626,15 @@
     y += 38;
     if (ctxLines.length) {
       y += 10; cx.font = '700 17px ' + JP; cx.fillStyle = '#c4d0f0';
-      ctxLines.forEach(function (ln) { cx.fillText(ln, P, y + 18); y += 26; });
+      ctxLines.forEach(function (ln, i) {
+        cx.fillText(ln, P, y + 18);
+        if (pillsInline && i === ctxLines.length - 1) drawPills(cx, pillsR, P + W - pRW, dev ? y - 3 : Math.max(y - 3, 110), pRW + 2, 1, col);   // ロゴ・gonavi.jp(下端およそ100)に重ねない
+        y += 26;
+      });
+    }
+    if (pillsR.length && !pillsInline) {
+      y += 12; drawPills(cx, pillsR, P, y, W, 1, col);
+      y += 30;
     }
     if (tags.length) {
       y += 14; drawPills(cx, tags, P, y, W, 1, col);
