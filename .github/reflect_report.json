@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28",
+ "date": "2026-11-29",
  "problems": [],
  "info": {
   "bosses_without_params": [
@@ -109,7 +109,7 @@
    "pvp_released": 1140,
    "gym": 1139,
    "defense": 958,
-   "iv": 1264,
+   "iv": 1298,
    "max": 119
   }
  }
