@@ -148,12 +148,12 @@
   },
   "community-day-december-2026": {
    "dmax": {},
-   "hash": "3957f0daa9d2",
+   "hash": "bf5e33e268ba",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-21",
-   "read": "2026-11-26",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "2026年の「コミュニティ・デイ」に登場したポケモンが再び登場！",
@@ -161,12 +161,12 @@
   },
   "communityday-november-2026-pawniard": {
    "dmax": {},
-   "hash": "662fc8951101",
+   "hash": "880706beadaa",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-10-22",
-   "read": "2026-11-25",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "2026年11月の「コミュニティ・デイ」：「コマタナ」",
@@ -286,12 +286,12 @@
   },
   "gigantamax-inteleon-max-battle-day-2026": {
    "dmax": {},
-   "hash": "fef1d78afd0f",
+   "hash": "cb9d75777ad0",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-26",
-   "read": "2026-11-26",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "あのエージェントポケモンがビッグに登場。「キョダイマックスインテレオン」の「マックスバトルデイ」をお楽しみに！",
@@ -361,12 +361,12 @@
   },
   "gowildarea-2026-timed-research": {
    "dmax": {},
-   "hash": "74a0b78785a3",
+   "hash": "01ed5267591a",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-07",
-   "read": "2026-11-26",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "今週末限定！日本時間2026年11月6日～11月8日にログインして、「キョダイマックスカイリキー」と出会える無料の「タイムチャレンジ」に挑戦しよう！",
@@ -586,12 +586,12 @@
      "name": "パルキア"
     }
    },
-   "hash": "80f807fbc686",
+   "hash": "3c863654eff2",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-12",
-   "read": "2026-11-25",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "Pokémon GO ワイルドエリア",
@@ -637,12 +637,12 @@
      "name": "パルキア"
     }
    },
-   "hash": "c4bdcf6f993e",
+   "hash": "b61bd43c4f4e",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-12",
-   "read": "2026-11-25",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "Sendai Gameplay – GO Wild Area 2026 — Pokémon GO",
@@ -675,12 +675,12 @@
      "name": "ユクシー"
     }
    },
-   "hash": "96df88823066",
+   "hash": "c01781dfcc85",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-12",
-   "read": "2026-11-25",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "「Pokémon GO：うたた寝の途」へようこそ",
@@ -688,12 +688,12 @@
   },
   "page:seasons/daydream-destinations": {
    "dmax": {},
-   "hash": "96df88823066",
+   "hash": "c01781dfcc85",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-25",
-   "read": "2026-11-25",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "「Pokémon GO：うたた寝の途」へようこそ",
@@ -761,12 +761,12 @@
   },
   "pokemon-champions-celebration-event-2026": {
    "dmax": {},
-   "hash": "8c391a2a45a0",
+   "hash": "c67a5407d2b1",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-26",
-   "read": "2026-11-26",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "『Pokémon Champions』コラボイベント開催！",
@@ -867,7 +867,7 @@
   },
   "tropical-paradise-2026": {
    "dmax": {},
-   "hash": "a627f4dcf035",
+   "hash": "359b89d34b2f",
    "mega_new": {},
    "notes": [],
    "plus": {
@@ -889,7 +889,7 @@
     }
    },
    "published": "2026-11-26",
-   "read": "2026-11-26",
+   "read": "2026-11-30",
    "released": {
     "pyukumuku": {
      "name": "ナマコブシ"
@@ -901,12 +901,12 @@
   },
   "twilight-wishes-2026": {
    "dmax": {},
-   "hash": "b07fe1dd7141",
+   "hash": "98386d135721",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-03",
-   "read": "2026-11-26",
+   "read": "2026-11-30",
    "released": {},
    "shadow": {},
    "title": "「黄昏時の願い」イベントで、星空の下に集まろう",
@@ -1126,56 +1126,56 @@
   {
    "id": "reflect:boss:85cb8b80",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「アローラペルシアン」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:df50a2dc",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「エレキブル」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:3cb12c2b",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「サザンドラ」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:2592d92c",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「ドサイドン」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:86938a72",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「ニャイキング」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:629c694b",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「ペルシアン」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:6dc4a349",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「マニューラ」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:96df17c5",
    "kind": "reflect",
-   "date": "2026-11-29",
+   "date": "2026-11-30",
    "title": "マックスバトルのボス",
    "text": "ボス「マルヤクデ」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   }
