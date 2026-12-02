@@ -28,6 +28,8 @@ import sys
 SEASON = {
     'name':  'うたた寝の途',
     'start': '2026-12-02',   # わざの変更は日本時間12/2 06:00から（GOバトルリーグのシーズン開始＝米国太平洋標準時12/1 13:00）
+    # わざの変更が載っている公式ニュース。`python3 season_moves.py --article` で表との写し漏れを確かめる
+    'url':   'https://pokemongo.com/ja/news/go-battle-league-daydream-destinations',
 }
 
 # ===== わざの性能変更 =====
@@ -83,6 +85,7 @@ NEW_LEARNS = [
     ('エレブー',              'electabuzz',         'ELECTABUZZ',       'KARATE_CHOP',    'KARATE_CHOP_FAST'),
     ('ウソッキー',            'sudowoodo',          'SUDOWOODO',        'LOW_KICK',       'LOW_KICK_FAST'),
     ('アバゴーラ',            'carracosta',         'CARRACOSTA',       'LOW_KICK',       'LOW_KICK_FAST'),
+    ('カメール',              'wartortle',          'WARTORTLE',        'WATERFALL',      'WATERFALL_FAST'),
     # --- SPアタック ---
     ('シビビール',            'eelektrik',          'EELEKTRIK',        'LUNGE',          'LUNGE'),
     ('シビルドン',            'eelektross',         'EELEKTROSS',       'LUNGE',          'LUNGE'),
@@ -110,6 +113,11 @@ NEW_LEARNS = [
     ('アーマルド',            'armaldo',            'ARMALDO',          'ROCK_SLIDE',     'ROCK_SLIDE'),
     ('アバゴーラ',            'carracosta',         'CARRACOSTA',       'ROCK_SLIDE',     'ROCK_SLIDE'),
     ('シビビール',            'eelektrik',          'EELEKTRIK',        'AQUA_TAIL',      'AQUA_TAIL'),
+    ('ハリテヤマ',            'hariyama',           'HARIYAMA',         'CHILLING_WATER', 'CHILLING_WATER'),
+    ('ユキノオー',            'abomasnow',          'ABOMASNOW',        'CHILLING_WATER', 'CHILLING_WATER'),
+    ('クレベース',            'avalugg',            'AVALUGG',          'CHILLING_WATER', 'CHILLING_WATER'),
+    ('シロデスナ',            'palossand',          'PALOSSAND',        'CHILLING_WATER', 'CHILLING_WATER'),
+    ('オムスター',            'omastar',            'OMASTAR',          'SCALD',          'SCALD'),
 ]
 
 METER_JA = {'easy': 'メーター易化', 'hard': 'メーター難化'}
@@ -300,9 +308,64 @@ def report(pvp_data, go_data, write_changes=True):
     return todo, odd
 
 
+def article_check(pvp_data):
+    """公式ニュースの本文と表（MOVE_CHANGES・NEW_LEARNS）を全件突き合わせ、写し漏れ・写しまちがいを返す。
+    2026-12-02、記事の最後の6件（ひやみず4匹・ねっとう・たきのぼり）を表に写し漏らしたため作った。
+    表を書き替えたら必ず流す（記事は行ごとに「「わざ名」」→説明、「「ポケモン」が、◯◯「わざ」を覚えられる」の形）"""
+    import html as _h
+    import re
+    import urllib.request
+    req = urllib.request.Request(SEASON['url'], headers={'User-Agent': 'Mozilla/5.0'})
+    s = urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
+    s = re.sub(r'<script.*?</script>|<style.*?</style>', '', s, flags=re.S)
+    lines = [l.strip() for l in _h.unescape(re.sub(r'<[^>]+>', '\n', s)).split('\n') if l.strip()]
+    i0, i1 = lines.index('わざの変更'), lines.index('覚えられるわざの変更')
+    mv = pvp_data.get('moves') or {}
+    name = lambda i: (mv.get(i) or {}).get('n', i)
+    # わざの変更: 記事のわざ名と威力（旧→新）
+    # 「トレーナーバトル：」「威力75」「→ 威力70」は別々の行に分かれて届くので、わざごとの段落をつないでから読む。
+    # この記事の威力はトレーナーバトルだけ
+    blk, cur = {}, None
+    for l in lines[i0 + 1:i1]:
+        m = re.fullmatch(r'「(.+?)」', l)
+        if m:
+            cur = m.group(1)
+            blk[cur] = ''
+        elif cur:
+            blk[cur] += l
+    art = {}
+    for k, t in blk.items():
+        p = re.search(r'威力(\d+)\s*→\s*威力(\d+)', t)
+        art[k] = (int(p.group(1)), int(p.group(2))) if p else None
+    tab = {c['ja']: c.get('pvp') for c in MOVE_CHANGES}
+    out = []
+    for k, v in art.items():
+        if k not in tab:
+            out.append(f'わざの変更「{k}」が表に無い')
+        elif v != tab[k]:
+            out.append(f'わざの変更「{k}」の威力: 記事 {v} ／ 表 {tab[k]}')
+    out += [f'表のわざ「{k}」が記事に無い' for k in tab if k not in art]
+    # 覚えられるわざ: (ポケモン名, わざ名)。地方のすがたは「アローラ」を名前から外してくらべる
+    norm = lambda n: re.sub(r'（.*?のすがた）|アローラ|ガラル|ヒスイ|パルデア', '', n).strip()
+    al = set()
+    for l in lines[i1 + 1:]:
+        m = re.search(r'「(.+?)」\s*が、(?:ノーマルアタック|スペシャルアタック)「(.+?)」を覚えられる', l)
+        if m:
+            al.add((norm(m.group(1)), m.group(2)))
+    tl = {(norm(ja), name(mid)) for ja, _, _, mid, _ in NEW_LEARNS}
+    out += [f'覚えるわざ「{p}：{w}」が表に無い' for p, w in sorted(al - tl)]
+    out += [f'表の「{p}：{w}」が記事に無い' for p, w in sorted(tl - al)]
+    return out, len(art), len(al)
+
+
 def main():
     pvp = json.load(open('pvp_data.json', encoding='utf-8'))
     go = json.load(open('godata.json', encoding='utf-8'))
+    if '--article' in sys.argv:
+        out, n1, n2 = article_check(pvp)
+        print(f'公式記事 わざの変更{n1}件・覚えるわざ{n2}件 と表の突き合わせ: ' + ('食い違い0件' if not out else f'食い違い{len(out)}件'))
+        print('\n'.join('- ' + x for x in out))
+        sys.exit(1 if out else 0)
     todo, odd = report(pvp, go, write_changes=False)
     sys.exit(1 if odd else 0)
 
