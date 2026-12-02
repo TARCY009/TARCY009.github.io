@@ -60,6 +60,8 @@ CASES = [
         lambda d: [c.update(pvp=[75, 80]) for c in d['move_changes'] if c['id'] == 'HEAT_WAVE']), 'I4', ('I4', '止める')),
     ('告知台帳の反映漏れがある', lambda: jedit('.github/reflect_report.json',
         lambda d: d.__setitem__('problems', [{'kind': 'poke', 'name': 'テスト', 'tool': 'GBL', 'msg': '入っていない', 'id': 'x'}])), 'I4', ('I4', '要確認')),
+    ('公式記事に名前を当てられない行がある', lambda: jedit('.github/season_auto.json',
+        lambda d: d.update(unmapped=['わざの変更「テストわざ」（わざが見つからない）'], unmapped_changes=['テストわざ'])), 'I4', ('I4', '要確認')),
     ('ページが起動しない', lambda: wr('pvp_data.js', rd('pvp_data.js') + b'\nthis is broken(;'), 'I6', ('I6', '止める')),
 ]
 
@@ -81,7 +83,7 @@ def main():
         ROOT = REPO
         subprocess.run(['git', 'worktree', 'remove', '--force', wt], cwd=REPO, capture_output=True)
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f'\n点検の点検: {len(CASES) + 1}項目中 不合格 {ng}件')
+    print(f'\n点検の点検: {len(CASES) + 3}項目中 不合格 {ng}件')
     sys.exit(1 if ng else 0)
 
 
@@ -91,7 +93,16 @@ def run_cases():
     keep = {p: rd(p) for p in files}
     ng = 0
     try:
+        import datetime
+        try:
+            st = json.loads(rd('.github/season_auto.json')).get('start')
+            days = (datetime.date.today() - datetime.date.fromisoformat(st)).days
+        except Exception:
+            days = 0
         for name, brk, only, (code, level) in CASES:
+            if name.startswith('公式記事の') and not (-60 <= days <= 120):
+                print(f'－ {name} … シーズンの期間外（始まりから{days}日）なので飛ばす')
+                continue
             try:
                 brk()
                 r = subprocess.run([sys.executable, os.path.join(ROOT, 'data_inspect.py'), '--base', 'HEAD', '--only', only],
@@ -106,12 +117,48 @@ def run_cases():
     finally:
         for p, b in keep.items():
             wr(p, b)
+    ng += season_auto_cases()
     # 壊していない状態では止めないこと（誤検出しない）
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'data_inspect.py'), '--base', 'HEAD', '--only', 'I1,I2,I3,I4,I5,I6'],
                        capture_output=True, text=True, timeout=900, cwd=ROOT)
     clean = '⛔' not in r.stdout
     print(('✔ ' if clean else '✖ ') + '壊していない状態では止めない' + ('' if clean else '\n' + r.stdout[-800:]))
     return ng + (0 if clean else 1)
+
+
+SA_TEST = r"""
+import sys, os, types, json
+wt = sys.argv[1]; sys.path.insert(0, wt); os.chdir(wt)
+lines = ['「GOバトルリーグ：テスト」', '日本時間 2099年3月2日 6:00 に始まります', 'わざの変更', sys.argv[2],
+         'トレーナーバトル：威力55 → 威力60', '覚えられるわざの変更', '「ピカチュウ」が、ノーマルアタック「めざめるパワー」を覚えられる']
+na = types.ModuleType('news_auto'); na.fetch = lambda u: 'x'; na.to_lines = lambda pg: lines
+sys.modules['news_auto'] = na
+import season_auto
+sys.argv = ['season_auto.py', 'https://example/test']
+season_auto.main()
+d = json.load(open('.github/season_auto.json', encoding='utf-8'))
+print('UNMAPPED', json.dumps(d.get('unmapped'), ensure_ascii=False))
+"""
+
+
+def season_auto_cases():
+    """公式記事に同じ名前でタイプの違うわざ（ウェザーボール）・知らないわざが出ても、season_auto.py が落ちずに当てられない行へ入れるか"""
+    import tempfile
+    keep = rd('.github/season_auto.json')
+    f = tempfile.NamedTemporaryFile('w', suffix='.py', delete=False, encoding='utf-8')
+    f.write(SA_TEST); f.close()
+    ng = 0
+    try:
+        for mv, want in (('「ウェザーボール」', 'タイプの違うわざ'), ('「そんなわざはない」', '見つからない')):
+            r = subprocess.run([sys.executable, f.name, ROOT, mv], capture_output=True, text=True, timeout=300, cwd=ROOT)
+            ok = r.returncode == 0 and 'UNMAPPED' in r.stdout and want in r.stdout and 'めざめるパワー' in r.stdout
+            print(('✔ ' if ok else '✖ ') + f'公式記事に{mv}（{want}）→ 落ちずに当てられない行へ'
+                  + ('' if ok else '\n' + (r.stdout + r.stderr)[-600:]))
+            ng += 0 if ok else 1
+    finally:
+        os.unlink(f.name)
+        wr('.github/season_auto.json', keep)
+    return ng
 
 
 if __name__ == '__main__':

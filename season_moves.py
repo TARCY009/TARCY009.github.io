@@ -123,6 +123,10 @@ NEW_LEARNS = [
 # ===== 公式記事から自動で作った表（season_auto.py・2026-12-02） =====
 # 手の表と同じか新しいシーズンなら、自動の表を使う（手の写し漏れ・写しまちがいを起こさないため）。
 # 同じ記事なら、手の表にしか無い補足（note・buff）を引き継ぐ。名前を当てられない行（unmapped）がある間は手の表のまま
+UNMAPPED = []          # 公式記事のうち名前を当てられなかった行（人が確かめる）
+UNMAPPED_KEYS = {'changes': set(), 'learns': set()}
+
+
 def _use_auto():
     global SEASON, MOVE_CHANGES, NEW_LEARNS
     import os as _os
@@ -131,8 +135,13 @@ def _use_auto():
         a = json.load(open(p, encoding='utf-8'))
     except Exception:
         return False
-    if a.get('unmapped') or not a.get('start') or a['start'] < SEASON['start'] or not a.get('move_changes'):
+    if not a.get('start') or a['start'] < SEASON['start'] or not (a.get('move_changes') or a.get('new_learns')):
         return False
+    # 名前を当てられない行（unmapped）があっても、当てられた行で新しいシーズンの表を使う
+    # （前のシーズンの表で照合して黙って通るのを防ぐ）。当てられない行は I4 が「要確認」で知らせ、記事との照合からは外す
+    UNMAPPED[:] = a.get('unmapped') or []
+    UNMAPPED_KEYS.update({'changes': set(a.get('unmapped_changes') or []),
+                          'learns': {tuple(x) for x in (a.get('unmapped_learns') or [])}})
     extra = {c['id']: {k: c[k] for k in ('note', 'buff', 'meter_raid', 'raid_e') if k in c} for c in MOVE_CHANGES} \
         if a.get('url') == SEASON.get('url') else {}
     SEASON = {'name': a['season'], 'start': a['start'], 'url': a['url']}
@@ -203,8 +212,11 @@ def check(pvp_data, go_data):
             st = 'done' if now == (bf, bt, bc) else 'todo'
             marks.append(st)
             detail.append('能力変化' + ('' if st == 'done' else f'（いま{now}）'))
+        if c.get('meter_pending') is not None and not c.get('pvp_e'):
+            marks.append('todo')   # 始まったのに対戦のゲージがまだ旧値のまま（season_auto.py が控えと比べた）
+            detail.append(f'対戦の{METER_JA[c["meter"]]}が未反映（ゲージ {c["meter_pending"]} のまま）')
         for key in ('meter', 'meter_raid'):
-            if c.get(key) and not (key == 'meter' and c.get('pvp_e')):
+            if c.get(key) and not (key == 'meter' and (c.get('pvp_e') or c.get('meter_pending') is not None)):
                 where = '対戦' if key == 'meter' else 'ジム・レイド'
                 detail.append(f'{where}の{METER_JA[c[key]]}（公式が数値を出さないので確認できません）')
         if not marks:
@@ -368,6 +380,8 @@ def article_check(pvp_data):
     tab = {c['ja']: c.get('pvp') for c in MOVE_CHANGES}
     out = []
     for k, v in art.items():
+        if k in UNMAPPED_KEYS['changes']:
+            continue   # 名前を当てられない行は I4 が別に知らせる
         if k not in tab:
             out.append(f'わざの変更「{k}」が表に無い')
         elif v != tab[k]:
@@ -381,6 +395,7 @@ def article_check(pvp_data):
         if m:
             al.add((norm(m.group(1)), m.group(2)))
     tl = {(norm(ja), name(mid)) for ja, _, _, mid, _ in NEW_LEARNS}
+    al -= {(norm(p), w) for p, w in UNMAPPED_KEYS['learns']}   # 名前を当てられない行は I4 が別に知らせる
     out += [f'覚えるわざ「{p}：{w}」が表に無い' for p, w in sorted(al - tl)]
     out += [f'表の「{p}：{w}」が記事に無い' for p, w in sorted(tl - al)]
     return out, len(art), len(al)

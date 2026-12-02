@@ -55,7 +55,9 @@ def hashes():
     import data_inspect as di
     now = di.data_hash()
     try:
-        pub = di.data_hash('origin/main')
+        # 手元が公開版より遅れている（毎朝の自動更新のぶん）だけのときに止めないよう、共通の祖先とくらべる
+        mb = subprocess.run(['git', 'merge-base', 'HEAD', 'origin/main'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        pub = di.data_hash(mb or 'origin/main')
     except Exception:
         pub = None
     return di, now, pub

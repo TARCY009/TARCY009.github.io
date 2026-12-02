@@ -125,7 +125,7 @@ def main():
         if not v.get('mega'):
             pk_by.setdefault(v['n'], []).append(k)
     gk_by = {v['n']: k for k, v in G['pokemon'].items()}
-    unmapped, mc = [], []
+    unmapped, mc, um_c, um_l = [], [], [], []
     for c in changes:
         fast_ids, ch_ids = pmv.get((c['ja'], True), []), pmv.get((c['ja'], False), [])
         if fast_ids and not ch_ids:
@@ -133,7 +133,11 @@ def main():
         elif ch_ids and not fast_ids:
             mid, fast = pick(ch_ids), False
         else:
-            unmapped.append(f'わざの変更「{c["ja"]}」（{"同じ名前のノーマルとSPがある" if fast_ids else "わざが見つからない"}）'); continue
+            mid, fast = None, None
+        if mid is None:
+            why = ('同じ名前のノーマルとSPがある' if fast_ids and ch_ids else
+                   '同じ名前でタイプの違うわざがある' if fast_ids or ch_ids else 'わざが見つからない')
+            unmapped.append(f'わざの変更「{c["ja"]}」（{why}）'); um_c.append(c['ja']); continue
         row = {'ja': c['ja'], 'id': mid, 'pve': gid(mid, fast), 'kind': 'fast' if fast else 'charged'}
         for x in ('pvp', 'raid', 'meter'):
             if x in c:
@@ -144,9 +148,10 @@ def main():
         pn = poke_name(x['pokemon'])
         keys = pk_by.get(pn) or []
         ids = pmv.get((x['move'], x['kind'] == 'fast'), [])
-        if not keys or not ids:
-            unmapped.append(f'覚えるわざ「{x["pokemon"]}：{x["move"]}」（{"ポケモン" if not keys else "わざ"}が見つからない）'); continue
-        mid = pick(ids)
+        mid = pick(ids) if ids else None
+        if not keys or mid is None:
+            why = 'ポケモンが見つからない' if not keys else ('わざが見つからない' if not ids else '同じ名前でタイプの違うわざがある')
+            unmapped.append(f'覚えるわざ「{x["pokemon"]}：{x["move"]}」（{why}）'); um_l.append([x['pokemon'], x['move']]); continue
         for k in sorted(keys):
             if k.endswith('_shadow'):
                 continue
@@ -169,8 +174,10 @@ def main():
             n = P['moves'][r['id']].get('eg' if r['kind'] == 'fast' else 'e')
             if o is not None and n is not None and o != n:
                 r['pvp_e'] = (o, n)
+            elif o is not None and o == n and r.get('meter'):
+                r['meter_pending'] = o   # 公式はメーターの変更を告知したのに、ゲージがまだ変わっていない（情報元の遅れ）
     out = {'season': season, 'url': url, 'start': start, 'read': today, 'move_changes': mc, 'new_learns': nl,
-           'unmapped': unmapped, 'snapshot': snap}
+           'unmapped': unmapped, 'unmapped_changes': um_c, 'unmapped_learns': um_l, 'snapshot': snap}
     if {k: v for k, v in old.items() if k != 'read'} == json.loads(json.dumps({k: v for k, v in out.items() if k != 'read'})):
         out['read'] = old.get('read', today)   # 中身が同じ日は書き直さない（毎日の無駄な保存を出さない）
     json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

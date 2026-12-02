@@ -423,6 +423,8 @@
   ]
  ],
  "unmapped": [],
+ "unmapped_changes": [],
+ "unmapped_learns": [],
  "snapshot": {
   "ROCK_THROW": 5,
   "PSYSTRIKE": 45,

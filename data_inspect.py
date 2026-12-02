@@ -323,7 +323,9 @@ def i2_gm(rep, ctx):
         rep.stop('I2', f'今回変わったわざがゲーム内データと合わない（{len(stop)}本）', stop, fix=['rebuild'])
     if warn:
         rep.warn('I2', f'前からゲーム内データと合わないわざ（{len(warn)}本・情報元の遅れの可能性）', warn, fix=['rebuild'])
-    if not stop and not warn:
+    if not stop and not warn and (n < 100 or m2 < 100):
+        rep.stop('I2', f'ゲーム内データと突き合わせられたわざが少なすぎる（対戦{n}本・ジムレイド{m2}本・ゲーム内データの形が変わった可能性）')
+    elif not stop and not warn:
         rep.ok('I2', f'ゲーム内データとの突き合わせ: 対戦わざ{n}本・ジムレイドわざ{m2}本がすべて一致')
 
 
@@ -336,7 +338,7 @@ def _learn(e):
 def i3_diff(rep, ctx):
     P, G, Po, Go = ctx['pvp'], ctx['go'], ctx['pvp_old'], ctx['go_old']
     if not Po or not Go:
-        rep.warn('I3', f'くらべる前の版（{ctx["base"]}）が読めないので、差分の点検を飛ばしました')
+        rep.stop('I3', f'くらべる前の版（{ctx["base"]}）が読めないので、差分の点検ができません（--base を確かめる）')
         return
     lines, warn, stop = [], [], []
     pm, gm = P['moves'], G['moves']
@@ -433,6 +435,7 @@ def i3_diff(rep, ctx):
 
 
 # ---------------------------------------------------------------- I4 公式発表
+SEASON_DAYS = 120   # シーズンの表を見張る期間（始まりから。記事との照合・確定わざ構成の見直し）
 @guarded('I4', '公式発表との照合')
 def i4_official(rep, ctx):
     import importlib
@@ -449,8 +452,11 @@ def i4_official(rep, ctx):
                  fix=['rebuild'])
     else:
         rep.ok('I4', f'シーズン「{sm.SEASON["name"]}」の表 {len(sm.MOVE_CHANGES) + len(sm.NEW_LEARNS)}件が反映済み')
-    # 記事との全件照合は、シーズンの始まりの前後60日だけ（記事が消えたあとに毎日落ちないように）
-    if sm.SEASON.get('url') and abs((today - start).days) <= 60:
+    if sm.UNMAPPED:
+        rep.warn('I4', f'公式記事のうち、名前を当てられず表に入れられない行 {len(sm.UNMAPPED)}件（人が確かめて手の表に足す）',
+                 list(sm.UNMAPPED))
+    # 記事との全件照合は、シーズンの期間だけ（始まりの60日前〜120日後。シーズンは約3か月。記事が消えたあとに毎日落ちないように）
+    if sm.SEASON.get('url') and -60 <= (today - start).days <= SEASON_DAYS:
         try:
             out, n1, n2 = sm.article_check(ctx['pvp'])
         except Exception as e:
@@ -493,6 +499,8 @@ def i5_ab(rep, ctx):
     if r.returncode != 0:
         rep.stop('I5', '対戦の前後くらべがエラー', [r.stderr[-800:]]); return
     res = json.loads(r.stdout.strip().split('\n')[-1])
+    if not res.get('total'):
+        rep.stop('I5', '対戦の前後くらべが1戦も回らなかった（環境リストかデータの読み方の誤り）'); return
     if res['unexplained']:
         rep.stop('I5', f'変わったわざ・ポケモンと関係ないのに結果が変わった対戦 {len(res["unexplained"])}件（{res["total"]}戦中）',
                  res['unexplained'], fix=['rebuild'])
@@ -594,6 +602,18 @@ def i8_answer(rep, ctx):
     if learn_add is None:   # I8 だけで流したとき（--only I8）も、新しく覚えたわざを見落とさない
         Po = ctx['pvp_old'] or {'pokemon': {}}
         learn_add = {k for k, e in ctx['pvp']['pokemon'].items() if Po['pokemon'].get(k) and _learn(e) - _learn(Po['pokemon'][k])}
+    # シーズンの期間中は、その日の差分に無くても、シーズンの表のわざ・ポケモンに当たる行を毎回見直す
+    # （わざが変わった当日に情報元の推奨が追いついていなくても、翌日以降に拾うため）
+    try:
+        import importlib
+        import season_moves as sm
+        sm = importlib.reload(sm)
+        days = (datetime.datetime.now(JST).date() - datetime.date.fromisoformat(sm.SEASON['start'])).days
+        if 0 <= days <= SEASON_DAYS:
+            chg = set(chg) | {c['id'] for c in sm.MOVE_CHANGES}
+            learn_add = set(learn_add) | {x[1] for x in sm.NEW_LEARNS}
+    except Exception:
+        pass
     if not chg and not learn_add:
         rep.ok('I8', '性能の変わったわざ・新しく覚えたわざが無いので、確定わざ構成の見直しは不要'); return
     src = open(os.path.join(ROOT, 'pvp-tests/answer_key.js'), encoding='utf-8').read()

@@ -25,6 +25,11 @@ permissions:
   contents: write
   issues: write     # 更新内容の「お知らせ」を立てる（GitHubがそれをメールで送ってくれる）
 
+# 毎朝の自動更新・見張りからの起動・毎週の環境リストが同時に動いて公開がぶつからないよう、1本ずつ順に動かす
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -129,6 +134,7 @@ jobs:
             git add $FILES
             git commit -m "chore: ゲームデータを自動更新（${HEADLINE:-内部データの調整のみ}）" \
                        -m "変更の内訳はお知らせ（Issue）を見てください。"
+            git pull --rebase --autostash
             git push
             echo "changed=1" >> "$GITHUB_OUTPUT"
           fi
@@ -141,7 +147,7 @@ jobs:
           # 「保存していない変更がある」で失敗しないよう --autostash を付ける。直したことの控え（gm_priority.json）も
           # 公開していないので保存しない（公開した日のお知らせからその直しが消えないように）
           if [ "${{ steps.inspect.outputs.stop }}" = "1" ]; then git checkout -- .github/gm_priority.json 2>/dev/null || true; fi
-          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/season_auto.json .github/auto_names.json .github/gm_priority.json
+          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/inspect_report.md .github/season_auto.json .github/auto_names.json .github/gm_priority.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
