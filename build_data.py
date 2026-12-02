@@ -365,7 +365,8 @@ JP_MOVE_FIX = {'CHILLING_WATER':'ひやみず','SECRET_SWORD':'しんぴのつ�
  'MIND_BLOWN':'ビックリヘッド','DRUM_BEATING':'ドラムアタック','PYROBALL':'かえんボール','GIGATON_HAMMER':'デカハンマー',
  'AURA_WHEEL_ELECTRIC':'オーラぐるま（でんき）','AURA_WHEEL_DARK':'オーラぐるま（あく）','DYNAMAX_CANNON':'ダイマックスほう',
  'PLASMA_FISTS':'プラズマフィスト','GLAIVE_RUSH':'きょけんとつげき','SNIPE_SHOT':'ねらいうち','DIVE':'ダイビング',
- 'KOWTOW_CLEAVE':'ドゲザン'}   # ドドゲザンのわざ(置き場Aの11/3版で入った・日本語名がまだ無い)
+ 'KOWTOW_CLEAVE':'ドゲザン',   # ドドゲザンのわざ(置き場Aの11/3版で入った・日本語名がまだ無い)
+ 'SOAK':'みずびたし', 'SOAK_FAST':'みずびたし'}   # ナマコブシのノーマルアタック(公式ニュース「熱帯楽園」2026-12・威力6)
 JP_MOVE_FIX.update(MEGA_PLUS_JA)   # メガの追加SPアタック「＋わざ」13本
 GEN9_JA = {'WALKINGWAKE':'ウネルミナモ','IRONLEAVES':'テツノイサハ','DIPPLIN':'カミッチュ','POLTCHAGEIST':'チャデス',
  'SINISTCHA':'ヤバソチャ','OKIDOGI':'イイネイヌ','MUNKIDORI':'マシマシラ','FEZANDIPITI':'キチキギス','OGERPON':'オーガポン',

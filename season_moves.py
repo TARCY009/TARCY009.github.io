@@ -26,8 +26,8 @@ import json
 import sys
 
 SEASON = {
-    'name':  '黄昏の旅路',
-    'start': '2026-09-09',   # わざの変更は日本時間9/9 05:00から(ゲームのシーズン開始9/8 10:00とは別)。それまでは全項目が「未反映」で正しい
+    'name':  'うたた寝の途',
+    'start': '2026-12-02',   # わざの変更は日本時間12/2 06:00から（GOバトルリーグのシーズン開始＝米国太平洋標準時12/1 13:00）
 }
 
 # ===== わざの性能変更 =====
@@ -35,122 +35,81 @@ SEASON = {
 # pve    : ジム・レイド側（godata）のわざID。ノーマルアタックは末尾が _FAST で別IDになる
 # kind   : 'fast'（ノーマルアタック） / 'charged'（SPアタック）
 # pvp    : トレーナーバトルの (旧威力, 新威力)。変更が無ければ None
+# pvp_e  : トレーナーバトルのゲージ (旧, 新)。SPは消費量・ノーマルは1発でたまる量（どちらも正の数）
+#          ⚠ 公式は「チャージされやすく／にくく」としか書かないので、シーズン開始後にゲーム内データへ
+#            入った値を書き写す（2026-12-02: ゲーム内データ12/2 06:01の版と対戦データの情報元が全件一致）
 # raid   : ジム・レイドの (旧威力, 新威力)。変更が無ければ None
 # raid_e : ジム・レイドのゲージ (旧, 新)。2本=-50・3本=-33 のように離散なので公式の「本数」から確定できる
-# meter  : 'easy'（チャージされやすくなる）/ 'hard'（されにくくなる）/ None
-#          ⚠ 公式は数値を出さないので向きだけ持つ。合否の判定には使わない
+# meter  : 'easy'（チャージされやすくなる）/ 'hard'（されにくくなる）/ None（公式の向き。pvp_e と食い違えば ⚠）
 # buff   : 能力変化の新しい値 (段階[攻,防], 対象, 発動確率)。数値が公式に書かれているものだけ
-# note   : 数値が出ていない変更の説明
+# note   : 補足
 MOVE_CHANGES = [
-    {'ja': 'エアカッター', 'id': 'AIR_CUTTER', 'pve': 'AIR_CUTTER', 'kind': 'charged',
-     'pvp': (45, 60), 'meter': 'hard',
-     'note': '自分の「こうげき」が1段階上がる確率が下がる（新しい確率は非公開）'},
-    {'ja': 'じならし', 'id': 'BULLDOZE', 'pve': 'BULLDOZE', 'kind': 'charged',
-     'pvp': (45, 80), 'meter': 'hard', 'buff': ([0, -1], 'opponent', 1.0),
-     'note': '相手の「ぼうぎょ」を必ず1段階下げる（確率50%→100%）'},
-    {'ja': 'のしかかり', 'id': 'BODY_SLAM', 'pve': 'BODY_SLAM', 'kind': 'charged',
-     'pvp': (55, 65), 'meter': 'hard'},
-    {'ja': 'すなじごく', 'id': 'SAND_TOMB', 'pve': 'SAND_TOMB', 'kind': 'charged',
-     'pvp': (40, 55), 'meter': 'hard'},
-    {'ja': 'しおみず', 'id': 'BRINE', 'pve': 'BRINE', 'kind': 'charged',
-     'pvp': (60, 100), 'meter': 'hard'},
-    {'ja': 'バブルこうせん', 'id': 'BUBBLE_BEAM', 'pve': 'BUBBLE_BEAM', 'kind': 'charged',
-     'pvp': (25, 50), 'meter': 'hard'},
-    {'ja': 'ミラーコート', 'id': 'MIRROR_COAT', 'pve': 'MIRROR_COAT', 'kind': 'charged',
-     'pvp': (60, 75), 'meter': 'easy'},
-    {'ja': '１０まんばりき', 'id': 'HIGH_HORSEPOWER', 'pve': 'HIGH_HORSEPOWER', 'kind': 'charged',
-     'meter': 'easy'},
-    {'ja': 'ブレイズキック', 'id': 'BLAZE_KICK', 'pve': 'BLAZE_KICK', 'kind': 'charged',
-     'meter': 'easy'},
-    {'ja': 'あくのはどう', 'id': 'DARK_PULSE', 'pve': 'DARK_PULSE', 'kind': 'charged',
-     'meter': 'easy'},
-    {'ja': 'マグネットボム', 'id': 'MAGNET_BOMB', 'pve': 'MAGNET_BOMB', 'kind': 'charged',
-     'meter': 'easy'},
-    {'ja': 'シャドーダイブ', 'id': 'SHADOW_FORCE', 'pve': 'SHADOW_FORCE', 'kind': 'charged',
-     'meter': 'easy'},
-    {'ja': 'アイアンヘッド', 'id': 'IRON_HEAD', 'pve': 'IRON_HEAD', 'kind': 'charged',
-     'pvp': (70, 85)},
-    {'ja': 'ドレインキッス', 'id': 'DRAINING_KISS', 'pve': 'DRAINING_KISS', 'kind': 'charged',
-     'pvp': (60, 80), 'buff': ([0, 1], 'self', 1.0),
-     'note': '使うポケモンの「ぼうぎょ」が必ず1段階上がる（もともと能力変化なし）'},
-    {'ja': 'どくどくのキバ', 'id': 'POISON_FANG', 'pve': 'POISON_FANG', 'kind': 'charged',
-     'pvp': (45, 50)},
-    {'ja': 'とびかかる', 'id': 'LUNGE', 'pve': 'LUNGE', 'kind': 'charged',
+    {'ja': 'いわおとし', 'id': 'ROCK_THROW', 'pve': 'ROCK_THROW_FAST', 'kind': 'fast',
+     'pvp_e': (5, 4), 'meter': 'hard'},
+    {'ja': 'サイコブレイク', 'id': 'PSYSTRIKE', 'pve': 'PSYSTRIKE', 'kind': 'charged',
+     'pvp_e': (45, 50), 'meter': 'hard'},
+    {'ja': 'いわなだれ', 'id': 'ROCK_SLIDE', 'pve': 'ROCK_SLIDE', 'kind': 'charged',
+     'pvp': (75, 70), 'pvp_e': (45, 40), 'meter': 'easy'},
+    {'ja': 'どろばくだん', 'id': 'MUD_BOMB', 'pve': 'MUD_BOMB', 'kind': 'charged',
+     'pvp': (65, 75), 'pvp_e': (45, 50), 'meter': 'hard'},
+    {'ja': 'ねっさのあらし', 'id': 'SANDSEAR_STORM', 'pve': 'SANDSEAR_STORM', 'kind': 'charged',
      'pvp': (60, 70)},
-    {'ja': 'ダブルパンツァー', 'id': 'DOUBLE_IRON_BASH', 'pve': 'DOUBLE_IRON_BASH', 'kind': 'charged',
-     'pvp': (55, 70)},
-    {'ja': 'ムーンフォース', 'id': 'MOONBLAST', 'pve': 'MOONBLAST', 'kind': 'charged',
-     'pvp': (110, 90), 'meter': 'easy'},
-    {'ja': 'シャドーボール', 'id': 'SHADOW_BALL', 'pve': 'SHADOW_BALL', 'kind': 'charged',
-     'pvp': (100, 90)},
-    {'ja': 'ふんどのこぶし', 'id': 'RAGE_FIST', 'pve': 'RAGE_FIST', 'kind': 'charged',
-     'pvp': (50, 55), 'meter': 'hard'},
-    {'ja': 'サイコブースト', 'id': 'PSYCHO_BOOST', 'pve': 'PSYCHO_BOOST', 'kind': 'charged',
-     'pvp': (70, 85), 'raid': (70, 130), 'raid_e': (-50, -33), 'meter_raid': 'easy',
-     'note': 'ジム・レイドのメーターだけがチャージされやすくなる（トレーナーバトルは据え置き）'},
-    {'ja': 'チャージビーム', 'id': 'CHARGE_BEAM', 'pve': 'CHARGE_BEAM_FAST', 'kind': 'fast',
-     'pvp': (5, 6)},
-    {'ja': 'かみつく', 'id': 'BITE', 'pve': 'BITE_FAST', 'kind': 'fast',
-     'pvp': (4, 2), 'meter': 'easy'},
-    {'ja': 'まとわりつく', 'id': 'INFESTATION', 'pve': 'INFESTATION_FAST', 'kind': 'fast',
-     'pvp': (6, 10)},
-    {'ja': 'とっしん', 'id': 'TAKE_DOWN', 'pve': 'TAKE_DOWN_FAST', 'kind': 'fast',
-     'pvp': (5, 14), 'meter': 'easy'},
-    {'ja': 'ひっかく', 'id': 'SCRATCH', 'pve': 'SCRATCH_FAST', 'kind': 'fast',
-     'pvp': (4, 3), 'meter': 'easy'},
-    {'ja': 'けたぐり', 'id': 'LOW_KICK', 'pve': 'LOW_KICK_FAST', 'kind': 'fast',
-     'pvp': (5, 6)},
+    {'ja': 'かみなりあらし', 'id': 'WILDBOLT_STORM', 'pve': 'WILDBOLT_STORM', 'kind': 'charged',
+     'pvp': (60, 70)},
+    {'ja': 'こがらしあらし', 'id': 'BLEAKWIND_STORM', 'pve': 'BLEAKWIND_STORM', 'kind': 'charged',
+     'pvp': (60, 70)},
+    {'ja': 'ねっぷう', 'id': 'HEAT_WAVE', 'pve': 'HEAT_WAVE', 'kind': 'charged',
+     'pvp': (75, 85)},
+    {'ja': 'ぶんまわす', 'id': 'BRUTAL_SWING', 'pve': 'BRUTAL_SWING', 'kind': 'charged',
+     'pvp': (55, 60)},
+    {'ja': 'あなをほる', 'id': 'DIG', 'pve': 'DIG', 'kind': 'charged',
+     'pvp_e': (50, 45), 'meter': 'easy'},
+    {'ja': 'トリプルアクセル', 'id': 'TRIPLE_AXEL', 'pve': 'TRIPLE_AXEL', 'kind': 'charged',
+     'pvp_e': (45, 40), 'meter': 'easy'},
+    {'ja': 'クロスチョップ', 'id': 'CROSS_CHOP', 'pve': 'CROSS_CHOP', 'kind': 'charged',
+     'pvp': (55, 60)},
+    {'ja': 'シンクロノイズ', 'id': 'SYNCHRONOISE', 'pve': 'SYNCHRONOISE', 'kind': 'charged',
+     'pvp': (80, 65), 'pvp_e': (50, 35), 'meter': 'easy'},
 ]
 
 # ===== 新しく覚えるようになるわざ =====
 # (ポケモンの表示名, 対戦データのキー, ジム・レイド側のキー, わざID, ジム・レイド側のわざID)
-# ジム・レイド側にそのフォルムが無いときは None（ストリンダーはフォルムを分けていない）
+# ジム・レイド側にそのフォルムが無いときは None
 NEW_LEARNS = [
     # --- ノーマルアタック ---
-    ('バルビート',            'volbeat',            'VOLBEAT',          'INFESTATION',  'INFESTATION_FAST'),
-    ('イルミーゼ',            'illumise',           'ILLUMISE',         'INFESTATION',  'INFESTATION_FAST'),
-    ('ウツボット',            'victreebel',         'VICTREEBEL',       'SUCKER_PUNCH', 'SUCKER_PUNCH_FAST'),
-    ('ダークライ',            'darkrai',            'DARKRAI',          'SUCKER_PUNCH', 'SUCKER_PUNCH_FAST'),
-    ('タブンネ',              'audino',             'AUDINO',           'CHARGE_BEAM',  'CHARGE_BEAM_FAST'),
-    ('クロバット',            'crobat',             'CROBAT',           'GUST',         'GUST_FAST'),
-    ('カラミンゴ',            'flamigo',            'FLAMIGO',          'PECK',         'PECK_FAST'),
-    ('シャンデラ',            'chandelure',         'CHANDELURE',       'ASTONISH',     'ASTONISH_FAST'),
-    ('ガチグマ',              'ursaluna',           'URSALUNA',         'SCRATCH',      'SCRATCH_FAST'),
-    ('タギングル',            'grafaiai',           'GRAFAIAI',         'SCRATCH',      'SCRATCH_FAST'),
-    ('デオキシス（ディフェンス）', 'deoxys_defense',  'DEOXYS_DEFENSE',   'LOW_KICK',     'LOW_KICK_FAST'),
-    ('ドドゲザン',            'kingambit',          'KINGAMBIT',        'LOW_KICK',     'LOW_KICK_FAST'),
-    ('ヘルガー',              'houndoom',           'HOUNDOOM',         'INCINERATE',   'INCINERATE_FAST'),
-    ('カビゴン',              'snorlax',            'SNORLAX',          'PSYWAVE',      'PSYWAVE_FAST'),
+    ('モココ',                'flaaffy',            'FLAAFFY',          'THUNDER_SHOCK',  'THUNDER_SHOCK_FAST'),
+    ('シビビール',            'eelektrik',          'EELEKTRIK',        'VOLT_SWITCH',    'VOLT_SWITCH_FAST'),
+    ('パルスワン',            'boltund',            'BOLTUND',          'VOLT_SWITCH',    'VOLT_SWITCH_FAST'),
+    ('エレブー',              'electabuzz',         'ELECTABUZZ',       'KARATE_CHOP',    'KARATE_CHOP_FAST'),
+    ('ウソッキー',            'sudowoodo',          'SUDOWOODO',        'LOW_KICK',       'LOW_KICK_FAST'),
+    ('アバゴーラ',            'carracosta',         'CARRACOSTA',       'LOW_KICK',       'LOW_KICK_FAST'),
     # --- SPアタック ---
-    ('バルビート',            'volbeat',            'VOLBEAT',          'LUNGE',          'LUNGE'),
-    ('アーボック',            'arbok',              'ARBOK',            'BRUTAL_SWING',   'BRUTAL_SWING'),
-    ('プテラ',                'aerodactyl',         'AERODACTYL',       'BRUTAL_SWING',   'BRUTAL_SWING'),
-    ('アローラベトベトン',    'muk_alolan',         'MUK_ALOLA',        'BRUTAL_SWING',   'BRUTAL_SWING'),
-    ('ゲッコウガ',            'greninja',           'GRENINJA',         'BRUTAL_SWING',   'BRUTAL_SWING'),
-    ('アリアドス',            'ariados',            'ARIADOS',          'FOUL_PLAY',      'FOUL_PLAY'),
-    ('ダークライ',            'darkrai',            'DARKRAI',          'FOUL_PLAY',      'FOUL_PLAY'),
-    ('タギングル',            'grafaiai',           'GRAFAIAI',         'FOUL_PLAY',      'FOUL_PLAY'),
-    ('ライチュウ',            'raichu',             'RAICHU',           'VOLT_TACKLE',    'VOLT_TACKLE'),
-    ('アローラライチュウ',    'raichu_alolan',      'RAICHU_ALOLA',     'VOLT_TACKLE',    'VOLT_TACKLE'),
-    ('オーロンゲ',            'grimmsnarl',         'GRIMMSNARL',       'DRAINING_KISS',  'DRAINING_KISS'),
-    ('ボスゴドラ',            'aggron',             'AGGRON',           'BRICK_BREAK',    'BRICK_BREAK'),
-    ('ゼラオラ',              'zeraora',            'ZERAORA',          'DYNAMIC_PUNCH',  'DYNAMIC_PUNCH'),
-    ('エルレイド',            'gallade',            'GALLADE',          'SACRED_SWORD',   'SACRED_SWORD'),
-    ('ムウマージ',            'mismagius',          'MISMAGIUS',        'MYSTICAL_FIRE',  'MYSTICAL_FIRE'),
-    ('イルミーゼ',            'illumise',           'ILLUMISE',         'SHADOW_BALL',    'SHADOW_BALL'),
-    ('デスカーン',            'cofagrigus',         'COFAGRIGUS',       'ENERGY_BALL',    'ENERGY_BALL'),
-    ('ヘルガー',              'houndoom',           'HOUNDOOM',         'TRAILBLAZE',     'TRAILBLAZE'),
-    ('エアームド',            'skarmory',           'SKARMORY',         'DRILL_RUN',      'DRILL_RUN'),
-    ('オトシドリ',            'bombirdier',         'BOMBIRDIER',       'DRILL_RUN',      'DRILL_RUN'),
-    ('ルギア',                'lugia',              'LUGIA',            'EARTH_POWER',    'EARTH_POWER'),
-    ('ミルタンク',            'miltank',            'MILTANK',          'HIGH_HORSEPOWER','HIGH_HORSEPOWER'),
-    ('ニドキング',            'nidoking',           'NIDOKING',         'AVALANCHE',      'AVALANCHE'),
-    ('ヒスイゾロアーク',      'zoroark_hisuian',    'ZOROARK_HISUIAN',  'SWIFT',          'SWIFT'),
-    # ⚠ 対戦データは本体キー(toxtricity・実装済み扱い)にしか足さない。フォルム違い(amped/low_key・未実装扱い)は
-    #   build_pvp_data.py の MANUAL_LEARN で補っている。ジム・レイド側はフォルムを分けていない
-    ('ストリンダー（ハイ・ロー）', 'toxtricity',      'TOXTRICITY',       'SWIFT',          'SWIFT'),
-    ('アーボック',            'arbok',              'ARBOK',            'WRAP',           'WRAP'),
-    ('アローラベトベトン',    'muk_alolan',         'MUK_ALOLA',        'ICE_PUNCH',      'ICE_PUNCH'),
+    ('シビビール',            'eelektrik',          'EELEKTRIK',        'LUNGE',          'LUNGE'),
+    ('シビルドン',            'eelektross',         'EELEKTROSS',       'LUNGE',          'LUNGE'),
+    ('エレブー',              'electabuzz',         'ELECTABUZZ',       'WILD_CHARGE',    'WILD_CHARGE'),
+    ('アローラゴローニャ',    'golem_alolan',       'GOLEM_ALOLA',      'BRICK_BREAK',    'BRICK_BREAK'),
+    ('ツンベアー',            'beartic',            'BEARTIC',          'BRICK_BREAK',    'BRICK_BREAK'),
+    ('エレブー',              'electabuzz',         'ELECTABUZZ',       'CROSS_CHOP',     'CROSS_CHOP'),
+    ('キョジオーン',          'garganacl',          'GARGANACL',        'DYNAMIC_PUNCH',  'DYNAMIC_PUNCH'),
+    ('ムクホーク',            'staraptor',          'STARAPTOR',        'BLAZE_KICK',     'BLAZE_KICK'),
+    ('ジジーロン',            'drampa',             'DRAMPA',           'HEAT_WAVE',      'HEAT_WAVE'),
+    ('ピクシー',              'clefable',           'CLEFABLE',         'MYSTICAL_FIRE',  'MYSTICAL_FIRE'),
+    ('パルスワン',            'boltund',            'BOLTUND',          'DIG',            'DIG'),
+    ('アローラゴローン',      'graveler_alolan',    'GRAVELER_ALOLA',   'EARTH_POWER',    'EARTH_POWER'),
+    ('レジアイス',            'regice',             'REGICE',           'ICE_BEAM',       'ICE_BEAM'),
+    ('スターミー',            'starmie',            'STARMIE',          'TRIPLE_AXEL',    'TRIPLE_AXEL'),
+    ('カラミンゴ',            'flamigo',            'FLAMIGO',          'TRIPLE_AXEL',    'TRIPLE_AXEL'),
+    ('シシコ',                'litleo',             'LITLEO',           'SWIFT',          'SWIFT'),
+    ('カエンジシ',            'pyroar',             'PYROAR',           'SWIFT',          'SWIFT'),
+    ('シビルドン',            'eelektross',         'EELEKTROSS',       'PSYCHIC_FANGS',  'PSYCHIC_FANGS'),
+    ('チゴラス',              'tyrunt',             'TYRUNT',           'PSYCHIC_FANGS',  'PSYCHIC_FANGS'),
+    ('パルスワン',            'boltund',            'BOLTUND',          'PSYCHIC_FANGS',  'PSYCHIC_FANGS'),
+    ('レジロック',            'regirock',           'REGIROCK',         'METEOR_BEAM',    'METEOR_BEAM'),
+    ('アローラゴローン',      'graveler_alolan',    'GRAVELER_ALOLA',   'ROCK_SLIDE',     'ROCK_SLIDE'),
+    ('アローラゴローニャ',    'golem_alolan',       'GOLEM_ALOLA',      'ROCK_SLIDE',     'ROCK_SLIDE'),
+    ('アーマルド',            'armaldo',            'ARMALDO',          'ROCK_SLIDE',     'ROCK_SLIDE'),
+    ('アバゴーラ',            'carracosta',         'CARRACOSTA',       'ROCK_SLIDE',     'ROCK_SLIDE'),
+    ('シビビール',            'eelektrik',          'EELEKTRIK',        'AQUA_TAIL',      'AQUA_TAIL'),
 ]
 
 METER_JA = {'easy': 'メーター易化', 'hard': 'メーター難化'}
@@ -185,6 +144,15 @@ def check(pvp_data, go_data):
             st = _power_state(None if m is None else m.get('p'), o, n)
             marks.append(st)
             detail.append(f'対戦の威力 {o}→{n}' + ('' if st == 'done' else f'（いま{m and m.get("p")}）'))
+        if c.get('pvp_e'):
+            o, n = c['pvp_e']
+            key = 'eg' if c['kind'] == 'fast' else 'e'
+            st = _power_state(None if m is None else m.get(key), o, n)
+            marks.append(st)
+            detail.append(f'対戦のゲージ {o}→{n}' + ('' if st == 'done' else f'（いま{m and m.get(key)}）'))
+            if c.get('meter') and (n < o) != ((c['meter'] == 'easy') == (c['kind'] == 'charged')):
+                marks.append('odd')   # 公式の向き（されやすく／にくく）と数値が逆
+                detail.append('⚠ 公式の向きと数値が逆')
         if c.get('raid'):
             o, n = c['raid']
             g = gm.get(c['pve'])
@@ -204,7 +172,7 @@ def check(pvp_data, go_data):
             marks.append(st)
             detail.append('能力変化' + ('' if st == 'done' else f'（いま{now}）'))
         for key in ('meter', 'meter_raid'):
-            if c.get(key):
+            if c.get(key) and not (key == 'meter' and c.get('pvp_e')):
                 where = '対戦' if key == 'meter' else 'ジム・レイド'
                 detail.append(f'{where}の{METER_JA[c[key]]}（公式が数値を出さないので確認できません）')
         if not marks:

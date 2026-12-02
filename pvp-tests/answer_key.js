@@ -269,8 +269,8 @@ window.ANSWER_KEY = {
   ],
   "clefable": [
    "FAIRY_WIND",
-   "METEOR_MASH",
-   "SWIFT"
+   "MYSTICAL_FIRE",
+   "MOONBLAST"
   ],
   "mantine": [
    "WING_ATTACK",
@@ -590,7 +590,7 @@ window.ANSWER_KEY = {
   "drampa": [
    "DRAGON_BREATH",
    "SWIFT",
-   "FLY"
+   "HEAT_WAVE"
   ],
   "togedemaru": [
    "THUNDER_SHOCK",
@@ -874,8 +874,8 @@ window.ANSWER_KEY = {
   ],
   "pidgeot": [
    "GUST",
-   "FEATHER_DANCE",
-   "HEAT_WAVE"
+   "TWISTER",
+   "BRAVE_BIRD"
   ],
   "victreebel|s": [
    "SUCKER_PUNCH",
@@ -1266,8 +1266,8 @@ window.ANSWER_KEY = {
   ],
   "clefable": [
    "FAIRY_WIND",
-   "METEOR_MASH",
-   "SWIFT"
+   "MYSTICAL_FIRE",
+   "MOONBLAST"
   ],
   "milotic|s": [
    "DRAGON_TAIL",
@@ -1908,7 +1908,7 @@ window.ANSWER_KEY = {
   ],
   "melmetal": [
    "THUNDER_SHOCK",
-   "ROCK_SLIDE",
+   "DOUBLE_IRON_BASH",
    "DYNAMIC_PUNCH"
   ],
   "annihilape|s": [
@@ -2619,12 +2619,12 @@ window.ANSWER_KEY = {
   "ampharos": [
    "VOLT_SWITCH",
    "BRUTAL_SWING",
-   "TRAILBLAZE"
+   "THUNDER_PUNCH"
   ],
   "ampharos|s": [
    "VOLT_SWITCH",
    "BRUTAL_SWING",
-   "TRAILBLAZE"
+   "THUNDER_PUNCH"
   ],
   "decidueye_hisuian": [
    "PSYCHO_CUT",
@@ -2654,7 +2654,7 @@ window.ANSWER_KEY = {
   "gogoat": [
    "VINE_WHIP",
    "LEAF_BLADE",
-   "ROCK_SLIDE"
+   "BRICK_BREAK"
   ],
   "gourgeist_super": [
    "INCINERATE",
@@ -2808,7 +2808,7 @@ window.ANSWER_KEY = {
   ],
   "regirock": [
    "LOCK_ON",
-   "STONE_EDGE",
+   "METEOR_BEAM",
    "FOCUS_BLAST"
   ],
   "mew": [
@@ -2822,14 +2822,14 @@ window.ANSWER_KEY = {
    "SACRED_SWORD"
   ],
   "tangrowth": [
-   "VINE_WHIP",
-   "POWER_WHIP",
-   "ROCK_SLIDE"
+   "INFESTATION",
+   "ROCK_SLIDE",
+   "POWER_WHIP"
   ],
   "tangrowth|s": [
-   "VINE_WHIP",
-   "POWER_WHIP",
-   "ROCK_SLIDE"
+   "INFESTATION",
+   "ROCK_SLIDE",
+   "POWER_WHIP"
   ],
   "cobalion": [
    "DOUBLE_KICK",
@@ -2909,7 +2909,7 @@ window.ANSWER_KEY = {
   "dhelmise": [
    "SHADOW_CLAW",
    "BRUTAL_SWING",
-   "POWER_WHIP"
+   "SHADOW_BALL"
   ],
   "registeel": [
    "LOCK_ON",
@@ -2923,8 +2923,8 @@ window.ANSWER_KEY = {
   ],
   "gardevoir|s": [
    "CONFUSION",
-   "TRIPLE_AXEL",
-   "SHADOW_BALL"
+   "SYNCHRONOISE",
+   "TRIPLE_AXEL"
   ],
   "dragapult": [
    "DRAGON_TAIL",
@@ -3024,7 +3024,7 @@ window.ANSWER_KEY = {
   "beartic": [
    "POWDER_SNOW",
    "ICE_PUNCH",
-   "SURF"
+   "BRICK_BREAK"
   ],
   "entei": [
    "FIRE_SPIN",
@@ -3493,9 +3493,9 @@ window.ANSWER_KEY = {
    "EARTHQUAKE"
   ],
   "binacle": [
-   "SCRATCH",
-   "CROSS_CHOP",
-   "DIG"
+   "MUD_SLAP",
+   "ANCIENT_POWER",
+   "CROSS_CHOP"
   ],
   "gible|s": [
    "MUD_SHOT",
