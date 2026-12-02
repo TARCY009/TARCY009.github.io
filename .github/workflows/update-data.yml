@@ -98,7 +98,8 @@ jobs:
           set +e
           python3 data_inspect.py --ci --fix --base HEAD | tee /tmp/inspect.txt
           code=${PIPESTATUS[0]}
-          if [ -f .github/inspect_report.md ] && [ "$(python3 -c "import json;print(json.load(open('.github/inspect_report.json'))['status'])")" != "ok" ]; then
+          # 止めた・要確認・自動で直した、のどれかがあればお知らせに足す（問題0件で直したことも知らせる）
+          if [ -f .github/inspect_report.md ] && python3 -c "import json,sys;r=json.load(open('.github/inspect_report.json'));sys.exit(0 if r['status']!='ok' or r.get('fixed') else 1)"; then
             cat .github/inspect_report.md >> changes.md
           fi
           if [ "$code" = "0" ]; then echo "stop=0" >> "$GITHUB_OUTPUT"; else echo "stop=1" >> "$GITHUB_OUTPUT"; fi
@@ -117,7 +118,7 @@ jobs:
                  gym-attack/data/gym_data.json gym-attack/data/gym_data.js gym-attack/data/gym_unreleased.json
                  gym-defense/data/defense_data.js gym-defense/data/defense_data.json gym-defense/data/defense_unreleased.json
                  max-battle/data/max_data.js max-battle/data/max_unreleased.json
-                 pvp_data.js pvp_data.json assets/meta_moves.js
+                 pvp_data.js pvp_data.json assets/meta_moves.js pvp-tests/answer_key.js
                  iv-checker/index.html pokedex/unreleased.json pokedex/mega_preview.json pokedex/family.json"
           if git diff --quiet -- $FILES; then
             echo "データに変化なし。今回は更新しない"
@@ -136,19 +137,24 @@ jobs:
       # 取り寄せ先どうしの食い違いの控え（source_diff.json）は、データに変化が無い日でも保存する（お知らせは立てない）
       - name: 公式ニュースの読み取り記録を保存
         run: |
+          # 点検で止めた日は、作り直したデータ（公開しないもの）が手元に残っている。取り込み（pull --rebase）が
+          # 「保存していない変更がある」で失敗しないよう --autostash を付ける。直したことの控え（gm_priority.json）も
+          # 公開していないので保存しない（公開した日のお知らせからその直しが消えないように）
+          if [ "${{ steps.inspect.outputs.stop }}" = "1" ]; then git checkout -- .github/gm_priority.json 2>/dev/null || true; fi
           git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/season_auto.json .github/auto_names.json .github/gm_priority.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git commit -m "chore: 公式ニュース・取り寄せ先の記録を更新"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi
 
       # 変化があった回だけ、短い要約を「📢 GOナビのお知らせ」1つにコメントで足す＝メール1通（.github/notify.sh・2026-11-08タダシさん指示）。
       # 要約すると中身が残らない回（内部データの調整のみ・毎回同じ一覧だけ）は送らない
       - name: 更新内容をお知らせする
-        if: steps.commit.outputs.changed == '1' || steps.inspect.outputs.stop == '1'
+        # always(): 前の段（記録の保存）が失敗しても、止めた日のお知らせは必ず送る
+        if: always() && (steps.commit.outputs.changed == '1' || steps.inspect.outputs.stop == '1')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}

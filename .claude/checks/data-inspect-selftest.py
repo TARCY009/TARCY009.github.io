@@ -12,7 +12,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ROOT = REPO   # 試す場所（main() で一時的な写しに切り替える）
 # 写しに重ねる「いまの点検のプログラム」（データではない）
 CODE = ['data_inspect.py', 'gm_source.py', 'season_moves.py', 'season_auto.py', 'name_fill.py', 'gm_priority.py', 'source_check.py',
-        'build_data.py', 'build_pvp_data.py', '.github/season_auto.json', '.github/auto_names.json',
+        'build_data.py', 'build_pvp_data.py', '.github/season_auto.json', '.github/auto_names.json', '.github/auto_policy.json',
         '.claude/checks/data-ab.js', '.claude/checks/run.py']
 
 
@@ -58,6 +58,8 @@ CASES = [
     ('公式記事の覚えるわざが表から漏れた', lambda: jedit('.github/season_auto.json', lambda d: d['new_learns'].pop()), 'I4', ('I4', '止める')),
     ('公式記事の威力を写しまちがえた', lambda: jedit('.github/season_auto.json',
         lambda d: [c.update(pvp=[75, 80]) for c in d['move_changes'] if c['id'] == 'HEAT_WAVE']), 'I4', ('I4', '止める')),
+    ('告知台帳の反映漏れがある', lambda: jedit('.github/reflect_report.json',
+        lambda d: d.__setitem__('problems', [{'kind': 'poke', 'name': 'テスト', 'tool': 'GBL', 'msg': '入っていない', 'id': 'x'}])), 'I4', ('I4', '要確認')),
     ('ページが起動しない', lambda: wr('pvp_data.js', rd('pvp_data.js') + b'\nthis is broken(;'), 'I6', ('I6', '止める')),
 ]
 

@@ -111,7 +111,8 @@ def main():
         touched = False
         if tool == 'Bash':
             cmd = ti.get('command', '')
-            touched = any(re.search(r'(^|[\s/])' + re.escape(b) + r'\b', cmd) for b in BUILDERS) and 'data_inspect' not in cmd
+            # python で作り直しを流したときだけ（grep・sed でファイル名を書いただけでは反応しない）
+            touched = any(re.search(r'python3?\s+(\S*/)?' + re.escape(b) + r'\b', cmd) for b in BUILDERS) and 'data_inspect' not in cmd
         elif tool in ('Edit', 'Write', 'MultiEdit'):
             fp = os.path.relpath(os.path.abspath(ti.get('file_path', '')), ROOT)
             import data_inspect as di

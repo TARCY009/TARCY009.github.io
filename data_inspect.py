@@ -41,10 +41,12 @@ DATA_FILES = [
     ('gym-attack/data/gym_unreleased.json', None),
     ('gym-defense/data/defense_data.json', None), ('gym-defense/data/defense_data.js', None),
     ('gym-defense/data/defense_unreleased.json', None),
-    ('max-battle/data/max_data.js', None), ('max-battle/data/max_unreleased.json', None),
+    ('max-battle/data/max_data.js', None), ('max-battle/data/max_unreleased.json', None), ('max-battle/data/boss_params.js', None),
     ('assets/meta_moves.js', None), ('assets/meta_lists.js', None),
     ('pokedex/unreleased.json', None), ('pokedex/mega_preview.json', None), ('pokedex/family.json', None),
     ('pvp-tests/answer_key.js', None), ('season_moves.py', None),
+    # 自動修理が作る表（点検の結果を左右するので、変わったら点検し直す）
+    ('.github/season_auto.json', None), ('.github/auto_names.json', None),
 ]
 
 # わざデータを使うページ（I6）。わざ・ポケモンを入れた状態のアドレスも混ぜる
@@ -462,9 +464,10 @@ def i4_official(rep, ctx):
     p = os.path.join(ROOT, '.github', 'reflect_report.json')
     if os.path.exists(p):
         r = json.load(open(p, encoding='utf-8'))
-        leaks = r.get('leaks') or r.get('missing') or []
+        leaks = r.get('problems') or []   # reflect_check.py の形: {kind, name, tool, msg, id}
         if leaks:
-            rep.warn('I4', f'告知台帳のうちツールに入っていないもの（{len(leaks)}件）', [str(x) for x in leaks], fix=['rebuild'])
+            rep.warn('I4', f'告知台帳のうちツールに入っていないもの（{len(leaks)}件）',
+                     [f"{x.get('name')}（{x.get('tool')}）: {x.get('msg')}" if isinstance(x, dict) else str(x) for x in leaks], fix=['rebuild'])
 
 
 # ---------------------------------------------------------------- I5 対戦の前後くらべ
@@ -587,7 +590,10 @@ def i7_checks(rep, ctx):
 @guarded('I8', '確定わざ構成の見直し')
 def i8_answer(rep, ctx):
     chg = _changed_moves(ctx['pvp_old'], ctx['pvp']) if ctx['pvp_old'] else set()
-    learn_add = ctx.get('learn_add', set())
+    learn_add = ctx.get('learn_add')
+    if learn_add is None:   # I8 だけで流したとき（--only I8）も、新しく覚えたわざを見落とさない
+        Po = ctx['pvp_old'] or {'pokemon': {}}
+        learn_add = {k for k, e in ctx['pvp']['pokemon'].items() if Po['pokemon'].get(k) and _learn(e) - _learn(Po['pokemon'][k])}
     if not chg and not learn_add:
         rep.ok('I8', '性能の変わったわざ・新しく覚えたわざが無いので、確定わざ構成の見直しは不要'); return
     src = open(os.path.join(ROOT, 'pvp-tests/answer_key.js'), encoding='utf-8').read()
@@ -597,6 +603,7 @@ def i8_answer(rep, ctx):
     cpf = {'500': 500, '1500': 1500, '2500': 2500, '0': 10000}
     diff, same, nor = [], 0, 0
     diff_rows = []   # (リーグ, 行のキー, 情報元の推奨) … 自動で合わせるときに使う
+    keep, kept = set(_policy().get('answer_keep') or []), []
     for lg, rows in ans.items():
         try:
             rk = {r['speciesId']: r for r in json.loads(_fetch(
@@ -615,9 +622,13 @@ def i8_answer(rep, ctx):
             rec = r['moveset']
             if rec[0] == mvs[0] and set(rec[1:]) == set(mvs[1:]):
                 same += 1; continue
+            if f'{lg}:{mid}' in keep:   # タダシさんが決めた例外（auto_policy.json の answer_keep）は合わせない
+                kept.append(f'{lgja.get(lg, lg)} {"シャドウ" if sh else ""}{P["pokemon"][k]["n"]}'); continue
             diff_rows.append((lg, mid, list(rec)))
             diff.append(f'{lgja.get(lg, lg)} {"シャドウ" if sh else ""}{P["pokemon"][k]["n"]}: いま {" / ".join(nm(m) for m in mvs)}'
                         f' → 情報元 {" / ".join(nm(m) for m in rec)}')
+    if kept:
+        rep.ok('I8', f'情報元の推奨と違うが、タダシさんの決めた例外なので合わせない {len(kept)}件', kept)
     if diff:
         ctx['answer_diff'] = diff_rows
         rep.warn('I8', f'確定わざ構成で、情報元のいまの推奨と違うもの {len(diff)}件（pvp-tests/answer_key.js）', diff, fix=['answer'])
@@ -651,8 +662,14 @@ def fix_rebuild(ctx):
                 return False, f'作り直しが {cmd[0]} で失敗: ' + (r.stderr or r.stdout)[-300:]
             done.append(cmd[0])
     finally:
-        if keep is not None:   # 作り直しで同じお知らせが二重に足されないよう、最初の作り直しの分だけにする
-            open(os.path.join(ROOT, 'changes.md'), 'w', encoding='utf-8').write(keep)
+        # 作り直しは changes.md を書き直すので、もとのお知らせ（公式ニュース・告知台帳の節など）を残し、
+        # 作り直しで新しく出た行だけを後ろに足す（同じ行を二重にしない・新しく見つかったことは捨てない）
+        cpath = os.path.join(ROOT, 'changes.md')
+        if keep is not None:
+            now = open(cpath, encoding='utf-8').read() if os.path.exists(cpath) else ''
+            old = set(keep.splitlines())
+            add = [l for l in now.splitlines() if l.strip() and l not in old]
+            open(cpath, 'w', encoding='utf-8').write(keep + (('\n' + '\n'.join(add) + '\n') if add else ''))
     return True, '全ツールのデータを作り直した（' + '→'.join(os.path.basename(x) for x in done) + '）'
 
 
@@ -749,6 +766,9 @@ def auto_fix(base, ci, only=None, rounds=3):
             if msg:
                 print(('    ✔ ' if ok else '    ✖ ') + msg)
                 fixed.append({'fix': k, 'ok': ok, 'msg': msg, 'round': n})
+        if data_hash() == h:   # 直しを試してもデータが1文字も変わらない＝点検し直しても結果は同じなので打ち切る
+            print('  直しを試したがデータは変わらなかったので、点検し直さずに終える')
+            return h, ctx, rep, fixed
     return h, ctx, rep, fixed
 
 

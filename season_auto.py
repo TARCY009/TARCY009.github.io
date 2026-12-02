@@ -33,11 +33,13 @@ def find_article():
 
 def start_of(lines):
     for l in lines:
-        m = re.search(r'(米国太平洋標準時|日本時間)\s*(\d{4})年(\d+)月(\d+)日\s*(\d+):(\d+)', l)
+        m = re.search(r'(米国太平洋標準時|米国太平洋夏時間|日本時間)\s*(\d{4})年(\d+)月(\d+)日\s*(\d+):(\d+)', l)
         if m and ('始ま' in l or '開始' in l):
             t = datetime.datetime(int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5)), int(m.group(6)))
             if m.group(1) == '米国太平洋標準時':
                 t += datetime.timedelta(hours=17)
+            elif m.group(1) == '米国太平洋夏時間':
+                t += datetime.timedelta(hours=16)
             return t.strftime('%Y-%m-%d')
     return None
 
@@ -114,7 +116,9 @@ def main():
     pmv = {}
     for k, v in P['moves'].items():
         pmv.setdefault((v['n'], 'tn' in v), []).append(k)
-    pick = lambda ids: sorted(ids, key=len)[0] if ids else None   # 同名の専用わざ（カメックス専用など）より短いIDを選ぶ
+    # 同名の専用わざ（カメックス専用など）より短いIDを選ぶ。ただし同じ名前でタイプが違う（めざめるパワーなど）ときは
+    # どれか決められないので当てない（＝当てられない行になり、手の表のまま）
+    pick = lambda ids: (sorted(ids, key=len)[0] if len({P['moves'][i].get('t') for i in ids}) == 1 else None) if ids else None
     gid = lambda mid, fast: (mid + '_FAST') if fast and (mid + '_FAST') in G['moves'] else (mid if mid in G['moves'] else None)
     pk_by = {}
     for k, v in P['pokemon'].items():
@@ -167,6 +171,8 @@ def main():
                 r['pvp_e'] = (o, n)
     out = {'season': season, 'url': url, 'start': start, 'read': today, 'move_changes': mc, 'new_learns': nl,
            'unmapped': unmapped, 'snapshot': snap}
+    if {k: v for k, v in old.items() if k != 'read'} == json.loads(json.dumps({k: v for k, v in out.items() if k != 'read'})):
+        out['read'] = old.get('read', today)   # 中身が同じ日は書き直さない（毎日の無駄な保存を出さない）
     json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'シーズン「{season}」（{start}開始）: わざの変更{len(mc)}件・覚えるわざ{len(nl)}件・名前が当てられない{len(unmapped)}件'
           + ('' if snap else '・ゲージの旧値の控えなし'))
@@ -178,6 +184,9 @@ def main():
 def _snapshot_from_history(start, mc):
     """始まったあとに初めて読んだとき: 始まる前の最後の版の pvp_data.json からゲージの旧値を取る（履歴が無ければ None）"""
     try:
+        # GitHub の実行環境は履歴を1つだけ取り寄せる（浅い取り寄せ）ので、足りなければ取り足す
+        if subprocess.run(['git', 'rev-parse', '--is-shallow-repository'], cwd=ROOT, capture_output=True, text=True).stdout.strip() == 'true':
+            subprocess.run(['git', 'fetch', '-q', '--deepen=400', 'origin'], cwd=ROOT, capture_output=True, timeout=300)
         sha = subprocess.run(['git', 'log', '-1', '--format=%H', f'--before={start}T05:59:00+09:00', '--', 'pvp_data.json'],
                              cwd=ROOT, capture_output=True, text=True, timeout=60).stdout.strip()
         if not sha:

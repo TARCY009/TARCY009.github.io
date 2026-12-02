@@ -70,9 +70,12 @@ def fix_moves(moves, gm):
     return out
 
 
+GROUPED = ('HIDDEN_POWER', 'WEATHER_BALL', 'TECHNO_BLAST', 'AURA_WHEEL')   # タイプ違いを1つにまとめるわざ
+
+
 def _norm(m):
     m = m.replace('_FAST', '').replace('AEGISLASH_CHARGE_', '')
-    for b in ('HIDDEN_POWER', 'WEATHER_BALL', 'TECHNO_BLAST', 'AURA_WHEEL'):
+    for b in GROUPED:
         if m.startswith(b):
             return b
     return m.replace('_', '')
@@ -117,7 +120,9 @@ def fix_pokemon(pokes, gm, moves):
                     continue
                 n = _norm(m)
                 mid = by_norm.get(n)
-                if n in have or not mid:
+                # タイプ違いをまとめたわざ（めざめるパワー・ウェザーボール・テクノバスター・オーラぐるま）は、
+                # どのタイプか決められないので足さない（覚えているかの判定にだけ使う）
+                if n in have or not mid or n in GROUPED:
                     continue
                 fast = 'eg' in moves[mid] or 'tn' in moves[mid]
                 if fast != (slot in ('q', 'eq')):

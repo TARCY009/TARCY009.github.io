@@ -60,9 +60,13 @@ def missing():
 
 
 def slug(kind, key):
-    k = key.replace('_FAST', '') if kind == 'move' else key
-    k = re.sub(r'_(PLUS)$', '', k)
-    return k.lower().replace('_', '-')
+    """公開データベースのアドレスの名前。ポケモンはフォルム違い（メガ・地方のすがた・名前に空白や括弧）を引かない
+    （種の名前を引くと元のポケモンの名前が返り、メガに元の名前を付けてしまうため＝推測で埋めない）。引けないときは None"""
+    if kind == 'move':
+        k = re.sub(r'_(PLUS)$', '', key.replace('_FAST', ''))
+        return k.lower().replace('_', '-')
+    k = key.strip().lower()
+    return k if re.fullmatch(r'[a-z]+', k) else None
 
 
 def main():
@@ -70,6 +74,8 @@ def main():
     want = missing()
     got, miss = [], []
     for kind, key in want:
+        if not slug(kind, key):
+            miss.append(f'{kind} {key}（フォルム違いは補わない）'); continue
         try:
             d = _get(f'https://pokeapi.co/api/v2/{"move" if kind == "move" else "pokemon-species"}/{slug(kind, key)}')
             ja = _ja(d.get('names') or [])

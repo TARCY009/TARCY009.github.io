@@ -65,7 +65,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .github/inspect_report.json
           git commit -m "chore: データの自動点検で止めた（環境リストは公開していません）" || true
-          git pull --rebase
+          git pull --rebase --autostash
           git push
 
       - name: 変化があればコミットして公開
@@ -82,7 +82,7 @@ jobs:
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add assets/meta_lists.js assets/meta_moves.js pvp-tests/meta_changes.md
             # 自動修理で作り直したデータ（あれば）も一緒に公開する
-            git add godata.json pvp_data.js pvp_data.json dps/index.html iv-checker/index.html gym-attack/data gym-defense/data max-battle/data pokedex/unreleased.json pokedex/mega_preview.json pokedex/family.json .github/auto_names.json .github/season_auto.json .github/gm_priority.json 2>/dev/null || true
+            git add pvp-tests/answer_key.js godata.json pvp_data.js pvp_data.json dps/index.html iv-checker/index.html gym-attack/data gym-defense/data max-battle/data pokedex/unreleased.json pokedex/mega_preview.json pokedex/family.json .github/auto_names.json .github/season_auto.json .github/gm_priority.json 2>/dev/null || true
             if [ -f .github/inspect_report.json ]; then git add .github/inspect_report.json; fi
             git commit -m "chore: GBL環境上位リストとわざ構成を自動更新（${HEADLINE}）" \
                        -m "変更の内訳は pvp-tests/meta_changes.md を見てください。"
@@ -100,21 +100,21 @@ jobs:
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add about/index.html
             git commit -m "chore: 運営者情報のチャンネル登録者数を自動更新"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi
 
       # 変化があった回だけ、短い要約を「📢 GOナビのお知らせ」1つにコメントで足す＝メール1通（.github/notify.sh・2026-11-08タダシさん指示）。
       # 要約すると中身が残らない回（内部データの調整のみ・毎回同じ一覧だけ）は送らない
       - name: 更新結果をお知らせする
-        if: steps.commit.outputs.changed == '1' || steps.inspect.outputs.stop == '1' || github.event.inputs.test == 'true'
+        if: always() && (steps.commit.outputs.changed == '1' || steps.inspect.outputs.stop == '1' || github.event.inputs.test == 'true')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEADLINE: ${{ steps.moves.outputs.headline }}
           OWNER: ${{ github.repository_owner }}
           IS_TEST: ${{ github.event.inputs.test }}
         run: |
-          if [ -f .github/inspect_report.json ] && [ "$(python3 -c "import json;print(json.load(open('.github/inspect_report.json'))['status'])")" != "ok" ]; then
+          if [ -f .github/inspect_report.json ] && python3 -c "import json,sys;r=json.load(open('.github/inspect_report.json'));sys.exit(0 if r['status']!='ok' or r.get('fixed') else 1)"; then
             sh .github/notify.sh meta pvp-tests/meta_changes.md .github/inspect_report.md
           else
             sh .github/notify.sh meta pvp-tests/meta_changes.md

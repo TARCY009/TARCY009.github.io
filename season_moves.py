@@ -348,7 +348,7 @@ def article_check(pvp_data):
     name = lambda i: (mv.get(i) or {}).get('n', i)
     # わざの変更: 記事のわざ名と威力（旧→新）
     # 「トレーナーバトル：」「威力75」「→ 威力70」は別々の行に分かれて届くので、わざごとの段落をつないでから読む。
-    # この記事の威力はトレーナーバトルだけ
+    # 「トレーナーバトル：」の後ろ（「レイドバトル：」の手前まで）の威力だけを読む。見出しが無い記事は全体から読む
     blk, cur = {}, None
     for l in lines[i0 + 1:i1]:
         m = re.fullmatch(r'「(.+?)」', l)
@@ -359,6 +359,10 @@ def article_check(pvp_data):
             blk[cur] += l
     art = {}
     for k, t in blk.items():
+        if 'トレーナーバトル' in t:
+            t = t.split('トレーナーバトル', 1)[1].split('レイドバトル', 1)[0]
+        elif 'レイドバトル' in t:
+            t = ''   # レイドの威力しか書いていない＝トレーナーバトルの威力は変わらない
         p = re.search(r'威力(\d+)\s*→\s*威力(\d+)', t)
         art[k] = (int(p.group(1)), int(p.group(2))) if p else None
     tab = {c['ja']: c.get('pvp') for c in MOVE_CHANGES}

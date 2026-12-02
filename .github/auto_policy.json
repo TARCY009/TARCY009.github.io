@@ -1,4 +1,9 @@
 {
- "_説明": "自動修理の方針（data_inspect.py --fix）。answer_key_align: 確定わざ構成が情報元のいまの推奨と違うとき、自動で合わせるか（false＝タダシさんが決める・要確認で知らせる）",
- "answer_key_align": false
+ "_説明": "自動修理の方針（data_inspect.py --fix）。answer_key_align: 確定わざ構成が情報元のいまの推奨と違うとき、自動で合わせて結果を知らせる（2026-12-02タダシさん決定・true）。answer_keep: 自動で合わせない行（リーグ:キー）＝タダシさんが決めた例外（2026-09: マスターのコノヨザル通常・シャドウはけたぐりのまま／メガミュウツーYは据え置き）",
+ "answer_key_align": true,
+ "answer_keep": [
+  "0:annihilape",
+  "0:annihilape|s",
+  "0:mewtwo_mega_y"
+ ]
 }

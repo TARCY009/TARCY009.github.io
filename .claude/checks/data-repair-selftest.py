@@ -44,9 +44,19 @@ def sub(wt, p, old, new):
     open(f, 'w', encoding='utf-8').write(s.replace(old, new, 1))
 
 
-def run(wt, args, timeout=900):
-    return subprocess.run([sys.executable, os.path.join(wt, 'data_inspect.py'), '--base', 'HEAD'] + args,
+def run(wt, args, timeout=900, base='HEAD'):
+    return subprocess.run([sys.executable, os.path.join(wt, 'data_inspect.py'), '--base', base] + args,
                           cwd=wt, capture_output=True, text=True, timeout=timeout)
+
+
+def answer_old(wt):
+    """ピクシー（スーパー）の確定わざ構成を、シーズン前（マジカルフレイムを覚える前）の形に戻す"""
+    f = os.path.join(wt, 'pvp-tests/answer_key.js')
+    src = open(f, encoding='utf-8').read()
+    i, j = src.index('{'), src.rindex('}') + 1
+    ans = json.loads(src[i:j])
+    ans['1500']['clefable'] = ['FAIRY_WIND', 'METEOR_MASH', 'SWIFT']
+    open(f, 'w', encoding='utf-8').write(src[:i] + json.dumps(ans, ensure_ascii=False, indent=1) + src[j:])
 
 
 def build(wt, *scripts):
@@ -68,6 +78,8 @@ CASES = {
          lambda wt: [sub(wt, 'build_data.py', " 'SOAK':'みずびたし', 'SOAK_FAST':'みずびたし'}", '}'),
                      jedit(wt, '.github/auto_names.json', lambda d: d.update(moves={}, pokemon={})),
                      build(wt, 'build_data.py', 'build_pvp_data.py')], 'I1,I2,I3', True),
+        ('確定わざ構成がシーズン前のまま → 情報元の推奨に自動で合わせて直る',
+         lambda wt: [answer_old(wt)], 'I8', True, '15d39c73', '⚠️ I8'),
         ('プログラム自体が壊れた → 直せないので「止める」が残る',
          lambda wt: [open(os.path.join(wt, 'assets/pvp-engine.js'), 'a').write('\nbroken(;\n')], 'I6', False),
     ],
@@ -77,21 +89,24 @@ CASES = {
 def main():
     group = (sys.argv[1:] or ['A'])[0]
     ng = 0
-    for name, brk, only, fixable in CASES[group]:
+    for case in CASES[group]:
+        name, brk, only, fixable = case[:4]
+        base = case[4] if len(case) > 4 else 'HEAD'     # くらべる前の版（確定わざ構成の試しはシーズン前の版）
+        mark = case[5] if len(case) > 5 else '⛔'       # 壊したときに出るはずの印（要確認で直す試しは ⚠️）
         tmp, wt = worktree()
         try:
             brk(wt)
-            before = run(wt, ['--only', only])
-            broke = '⛔' in before.stdout
-            r = run(wt, ['--fix', '--only', only])
-            after_stop = '⛔' in r.stdout
-            fixed = [l.strip() for l in r.stdout.split('\n') if l.strip().startswith('✔ ') and ('直した' in l or '補った' in l or '作り直した' in l)]
+            before = run(wt, ['--only', only], base=base)
+            broke = mark in before.stdout
+            r = run(wt, ['--fix', '--only', only], base=base)
+            after_bad = (mark in r.stdout)
+            fixed = [l.strip() for l in r.stdout.split('\n') if l.strip().startswith('✔ ') and ('直した' in l or '補った' in l or '作り直した' in l or '合わせた' in l)]
             if not broke:
-                ok, why = False, '壊したのに点検が止めなかった（壊し方か点検の誤り）'
+                ok, why = False, '壊したのに点検が見つけなかった（壊し方か点検の誤り）\n' + before.stdout[-600:]
             elif fixable:
-                ok, why = (not after_stop), ('直った: ' + ' ／ '.join(fixed[:3])) if not after_stop else '直らなかった\n' + r.stdout[-900:]
+                ok, why = (not after_bad), ('直った: ' + ' ／ '.join(fixed[:3])) if not after_bad else '直らなかった\n' + r.stdout[-900:]
             else:
-                ok, why = after_stop, ('「止める」が残った（無理に通さない）' if after_stop else '直せないはずなのに通った\n' + r.stdout[-900:])
+                ok, why = after_bad, ('「止める」が残った（無理に通さない）' if after_bad else '直せないはずなのに通った\n' + r.stdout[-900:])
             print(('✔ ' if ok else '✖ ') + name + ' … ' + why)
             ng += 0 if ok else 1
         finally:
