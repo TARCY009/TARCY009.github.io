@@ -587,7 +587,7 @@ window.META_MOVES = {
   "buzzwole": ["COUNTER", "SUPER_POWER", "LUNGE"],
   "swampert|s": ["MUD_SHOT", "HYDRO_CANNON", "EARTHQUAKE"],
   "mamoswine": ["POWDER_SNOW", "ICICLE_SPEAR", "HIGH_HORSEPOWER"],
-  "avalugg": ["BITE", "AVALANCHE", "EARTHQUAKE"],
+  "avalugg": ["ICE_FANG", "AVALANCHE", "CHILLING_WATER"],
   "genesect_douse": ["FURY_CUTTER", "TECHNO_BLAST_DOUSE", "MAGNET_BOMB"],
   "zapdos_galarian": ["LOW_KICK", "FLY", "CLOSE_COMBAT"],
   "vaporeon": ["WATER_GUN", "AQUA_TAIL", "LAST_RESORT"],

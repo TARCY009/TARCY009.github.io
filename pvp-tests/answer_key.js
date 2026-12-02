@@ -2767,9 +2767,9 @@ window.ANSWER_KEY = {
    "HIGH_HORSEPOWER"
   ],
   "avalugg": [
-   "BITE",
+   "ICE_FANG",
    "AVALANCHE",
-   "EARTHQUAKE"
+   "CHILLING_WATER"
   ],
   "genesect_douse": [
    "FURY_CUTTER",
