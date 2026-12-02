@@ -1,13 +1,17 @@
 # -*- coding: utf-8 -*-
 """データの自動点検（data_inspect.py）そのものの点検（2026-12-02）
 わざとデータを壊して、点検が止めるか・要確認にするかを確かめる（点検が空回りしていないか）。
-壊したファイルは毎回もとの中身に戻す（try/finally）。点検を直したら必ず流す:
+作業中のデータに左右されないよう、保存済みの版（HEAD）を一時的な写し（git worktree）に取り出し、
+そこへいまの点検のプログラムを重ねて試す（手元のファイルは一切触らない）。点検を直したら必ず流す:
 
     python3 .claude/checks/data-inspect-selftest.py
 """
 import json, os, re, subprocess, sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = REPO   # 試す場所（main() で一時的な写しに切り替える）
+# 写しに重ねる「いまの点検のプログラム」（データではない）
+CODE = ['data_inspect.py', 'gm_source.py', '.claude/checks/data-ab.js', '.claude/checks/run.py']
 
 
 def rd(p):
@@ -57,6 +61,27 @@ CASES = [
 
 
 def main():
+    global ROOT
+    import shutil, tempfile
+    tmp = tempfile.mkdtemp(prefix='gonavi-selftest-')
+    wt = os.path.join(tmp, 'wt')
+    r = subprocess.run(['git', 'worktree', 'add', '--detach', '-q', wt, 'HEAD'], cwd=REPO, capture_output=True, text=True)
+    if r.returncode != 0:
+        print('✖ 保存済みの版の写しを作れませんでした: ' + r.stderr[-300:]); sys.exit(1)
+    try:
+        for c in CODE:
+            shutil.copyfile(os.path.join(REPO, c), os.path.join(wt, c))
+        ROOT = wt
+        ng = run_cases()
+    finally:
+        ROOT = REPO
+        subprocess.run(['git', 'worktree', 'remove', '--force', wt], cwd=REPO, capture_output=True)
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f'\n点検の点検: {len(CASES) + 1}項目中 不合格 {ng}件')
+    sys.exit(1 if ng else 0)
+
+
+def run_cases():
     files = ['pvp_data.json', 'pvp_data.js', 'godata.json', 'assets/meta_moves.js', 'max-battle/data/max_data.js', 'season_moves.py']
     keep = {p: rd(p) for p in files}
     ng = 0
@@ -77,13 +102,11 @@ def main():
         for p, b in keep.items():
             wr(p, b)
     # 壊していない状態では止めないこと（誤検出しない）
-    r = subprocess.run([sys.executable, os.path.join(ROOT, 'data_inspect.py'), '--base', 'HEAD', '--only', 'I1,I2,I3,I5'],
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'data_inspect.py'), '--base', 'HEAD', '--only', 'I1,I2,I3,I4,I5,I6'],
                        capture_output=True, text=True, timeout=900, cwd=ROOT)
     clean = '⛔' not in r.stdout
     print(('✔ ' if clean else '✖ ') + '壊していない状態では止めない' + ('' if clean else '\n' + r.stdout[-800:]))
-    ng += 0 if clean else 1
-    print(f'\n点検の点検: {len(CASES) + 1}項目中 不合格 {ng}件')
-    sys.exit(1 if ng else 0)
+    return ng + (0 if clean else 1)
 
 
 if __name__ == '__main__':
