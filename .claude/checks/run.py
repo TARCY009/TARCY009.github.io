@@ -18,6 +18,7 @@ rules-random:.claude/checks/rules/randcheck.py（同・種1で600戦をランダ
 mock-sp:     .claude/checks/mock-sp.py --quick（模擬戦を画面ごと回し、SPボタン・メーター・同時発動の順番が崩れないか。広く見るときは --seed N で16戦）
 mega-plus-data: .claude/checks/mega-plus-data.py（メガの＋わざ・未実装メガのデータ点検）
 mock-skip:   .claude/checks/mock-skip.py --quick（模擬戦を⏸→⏩決断まで／演出中に⏩ で決着まで進め、決着パネル・決着の演出・威力調整・演出の列の空回りが崩れないか。全部見るときは引数なしで4本×3戦）
+data-selftest: .claude/checks/data-inspect-selftest.py（データ更新の自動点検 data_inspect.py が、わざと壊したデータを見逃さないか・壊していないデータで止めないか）
 mega-cap:    .claude/checks/megacap-check.html（メガ・ゲンシのCP自動調整＝PLの下がり方・4ツールのそろい・マスターのPL51まで・ロケット団は不変・枠の表示の27項目）
 いずれも画面なしのブラウザで開き、すべて ✅ かを確かめる。
 答え（期待値・基準ファイル）を変えるときは、必ずタダシさんに確認してから。
@@ -160,6 +161,8 @@ CHECKS = {
     'box-calc': page_check('.claude/checks/box-check.html', 12, 60000),
     'exit-gbl': page_check('.claude/checks/exit-check.html?only=gbl', 16, 300000),
     # R団戦タイプ別火力・ロケット団 1対1ランキングの画像(2026-10-23の点検): 一覧＝別の計算・グラフの見出しの重なり・画像＝画面・見出しの人と何匹目
+    # データ更新の自動点検そのものの点検（わざとデータを壊して見逃さないか・2026-12-02）
+    'data-selftest': sub_check('.claude/checks/data-inspect-selftest.py', [], 'データ点検の点検', 900),
     'rocket-rank': page_check('.claude/checks/rocket-check.html', 7, 300000),
 }
 

@@ -6,6 +6,12 @@
         "hooks": [
           { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py\" pre", "timeout": 240 }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/data_watch.py\" pre", "timeout": 120 }
+        ]
       }
     ],
     "PostToolUse": [
@@ -19,6 +25,12 @@
         "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
         "hooks": [
           { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py\" post-edit", "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|Bash",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/data_watch.py\" post", "timeout": 60 }
         ]
       }
     ],
@@ -39,7 +51,8 @@
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/lang_check.py\"", "timeout": 30 }
+          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/lang_check.py\"", "timeout": 30 },
+          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/data_watch.py\" stop", "timeout": 60 }
         ]
       }
     ],
@@ -58,7 +71,8 @@
       {
         "matcher": "startup|resume",
         "hooks": [
-          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/news_notice.py\"", "timeout": 20 }
+          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/news_notice.py\"", "timeout": 20 },
+          { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/data_watch.py\" session", "timeout": 20 }
         ]
       }
     ]

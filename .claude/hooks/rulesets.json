@@ -1,124 +1,153 @@
 {
-  "_説明": "見張り役(guard.py)の対応表。paths に当てはまるファイルを書き換える前に、rules のメモが読み込まれている必要がある。checks は保存(コミット)前に流す答え合わせ(.claude/checks/run.py の名前)。",
-  "sets": {
-    "gbl": {
-      "label": "GBL・ロケット団・対戦記録・模擬戦",
-      "rules": ".claude/rules/gbl.md",
-      "checklist": ".claude/checklists/gbl.md",
-      "checks": [
-        "gbl-engine",
-        "rules-scn",
-        "rules-random",
-        "mock-fx",
-        "mock-sp",
-        "mock-skip",
-        "exit-gbl",
-        "rocket-rank",
-        "mega-cap"
-      ],
-      "paths": [
-        "assets/gbl-app.js",
-        "assets/sound.js",
-        "assets/gbl.css",
-        "assets/pvp-engine.js",
-        "assets/meta_lists.js",
-        "assets/meta_moves.js",
-        "assets/meta_past.js",
-        "assets/rocket_roster.js",
-        "gbl/**",
-        "rocket/**",
-        "battlelog/**",
-        "pvp-tests/**",
-        "build_meta.py",
-        "build_past_cups.py",
-        "build_help.py",
-        "build_pvp_data.py",
-        "build_rocket.py"
-      ]
-    },
-    "raid": {
-      "label": "レイド火力チェッカー・レイドシミュレーター・タイプ別火力",
-      "rules": ".claude/rules/raid.md",
-      "checklist": ".claude/checklists/raid.md",
-      "checks": [
-        "raid-engine",
-        "exit-rank"
-      ],
-      "paths": [
-        "template.html",
-        "dps/**",
-        "raid/**",
-        "assets/raid-engine.js",
-        "type-dps/**"
-      ]
-    },
-    "iv": {
-      "label": "個体値チェッカー",
-      "rules": ".claude/rules/iv.md",
-      "checklist": ".claude/checklists/iv.md",
-      "checks": [
-        "iv-calc",
-        "mega-cap"
-      ],
-      "paths": [
-        "iv-checker/**"
-      ]
-    },
-    "gym": {
-      "label": "ジム挑戦・ジム防衛・マックスバトル対策",
-      "rules": ".claude/rules/gym.md",
-      "checklist": ".claude/checklists/gym.md",
-      "checks": [
-        "max-attacker",
-        "exit-rank",
-        "gym-attack"
-      ],
-      "paths": [
-        "gym-attack/**",
-        "gym-defense/**",
-        "max-battle/**"
-      ]
-    },
-    "breakpoint": {
-      "label": "GBLブレイクポイント",
-      "rules": ".claude/rules/breakpoint.md",
-      "checklist": ".claude/checklists/breakpoint.md",
-      "checks": [
-        "gbl-engine",
-        "mega-cap"
-      ],
-      "paths": [
-        "breakpoint/**"
-      ]
-    },
-    "dex": {
-      "label": "ステータス図鑑・わざ図鑑・耐久指数・マックスバトル タイプ別・SCPランキング",
-      "rules": ".claude/rules/dex.md",
-      "checklist": ".claude/checklists/dex.md",
-      "checks": [
-        "exit-rank",
-        "dex-stats",
-        "mega-plus-data",
-        "scp-rank"
-      ],
-      "paths": [
-        "pokedex/**",
-        "move-dex/**",
-        "bulk/**",
-        "max-type/**",
-        "scp/**"
-      ]
-    },
-    "box": {
-      "label": "ボックス割引率チェッカー",
-      "rules": ".claude/rules/box.md",
-      "checklist": ".claude/checklists/box.md",
-      "checks": [
-        "box-calc"
-      ],
-      "paths": [
-        "box/**"
-      ]
-    }
+ "_説明": "見張り役(guard.py)の対応表。paths に当てはまるファイルを書き換える前に、rules のメモが読み込まれている必要がある。checks は保存(コミット)前に流す答え合わせ(.claude/checks/run.py の名前)。",
+ "sets": {
+  "gbl": {
+   "label": "GBL・ロケット団・対戦記録・模擬戦",
+   "rules": ".claude/rules/gbl.md",
+   "checklist": ".claude/checklists/gbl.md",
+   "checks": [
+    "gbl-engine",
+    "rules-scn",
+    "rules-random",
+    "mock-fx",
+    "mock-sp",
+    "mock-skip",
+    "exit-gbl",
+    "rocket-rank",
+    "mega-cap"
+   ],
+   "paths": [
+    "assets/gbl-app.js",
+    "assets/sound.js",
+    "assets/gbl.css",
+    "assets/pvp-engine.js",
+    "assets/meta_lists.js",
+    "assets/meta_moves.js",
+    "assets/meta_past.js",
+    "assets/rocket_roster.js",
+    "gbl/**",
+    "rocket/**",
+    "battlelog/**",
+    "pvp-tests/**",
+    "build_meta.py",
+    "build_past_cups.py",
+    "build_help.py",
+    "build_pvp_data.py",
+    "build_rocket.py"
+   ]
+  },
+  "raid": {
+   "label": "レイド火力チェッカー・レイドシミュレーター・タイプ別火力",
+   "rules": ".claude/rules/raid.md",
+   "checklist": ".claude/checklists/raid.md",
+   "checks": [
+    "raid-engine",
+    "exit-rank"
+   ],
+   "paths": [
+    "template.html",
+    "dps/**",
+    "raid/**",
+    "assets/raid-engine.js",
+    "type-dps/**"
+   ]
+  },
+  "iv": {
+   "label": "個体値チェッカー",
+   "rules": ".claude/rules/iv.md",
+   "checklist": ".claude/checklists/iv.md",
+   "checks": [
+    "iv-calc",
+    "mega-cap"
+   ],
+   "paths": [
+    "iv-checker/**"
+   ]
+  },
+  "gym": {
+   "label": "ジム挑戦・ジム防衛・マックスバトル対策",
+   "rules": ".claude/rules/gym.md",
+   "checklist": ".claude/checklists/gym.md",
+   "checks": [
+    "max-attacker",
+    "exit-rank",
+    "gym-attack"
+   ],
+   "paths": [
+    "gym-attack/**",
+    "gym-defense/**",
+    "max-battle/**"
+   ]
+  },
+  "breakpoint": {
+   "label": "GBLブレイクポイント",
+   "rules": ".claude/rules/breakpoint.md",
+   "checklist": ".claude/checklists/breakpoint.md",
+   "checks": [
+    "gbl-engine",
+    "mega-cap"
+   ],
+   "paths": [
+    "breakpoint/**"
+   ]
+  },
+  "dex": {
+   "label": "ステータス図鑑・わざ図鑑・耐久指数・マックスバトル タイプ別・SCPランキング",
+   "rules": ".claude/rules/dex.md",
+   "checklist": ".claude/checklists/dex.md",
+   "checks": [
+    "exit-rank",
+    "dex-stats",
+    "mega-plus-data",
+    "scp-rank"
+   ],
+   "paths": [
+    "pokedex/**",
+    "move-dex/**",
+    "bulk/**",
+    "max-type/**",
+    "scp/**"
+   ]
+  },
+  "box": {
+   "label": "ボックス割引率チェッカー",
+   "rules": ".claude/rules/box.md",
+   "checklist": ".claude/checklists/box.md",
+   "checks": [
+    "box-calc"
+   ],
+   "paths": [
+    "box/**"
+   ]
+  },
+  "data": {
+   "label": "データ更新の自動点検",
+   "rules": ".claude/rules/data.md",
+   "checklist": ".claude/checklists/data.md",
+   "checks": [
+    "data-selftest"
+   ],
+   "paths": [
+    "data_inspect.py",
+    "build_data.py",
+    "build_mega_preview.py",
+    "season_moves.py",
+    "verified.py",
+    "mega_plus_info.py",
+    "gm_source.py",
+    "news_auto.py",
+    "mega_auto.py",
+    "ledger.py",
+    "reflect_check.py",
+    "source_check.py",
+    "godata.json",
+    "pvp_data.json",
+    "pvp_data.js",
+    ".claude/checks/data-ab.js",
+    ".claude/checks/data-inspect-selftest.py",
+    ".claude/hooks/data_watch.py",
+    ".github/workflows/update-data.yml"
+   ]
   }
+ }
 }

@@ -79,11 +79,31 @@ jobs:
       - name: 公式ニュースから読み取ったことをお知らせに足す
         run: if [ -f news_today.md ]; then cat news_today.md >> changes.md; fi
 
+      # ---- データの自動点検（2026-12-02タダシさん指示・決まりは .claude/rules/data.md）----
+      # 作り直したデータを、公開の前に data_inspect.py で点検する（ゲーム内データとの全件照合・前の版との差分・公式発表・
+      # 対戦の前後くらべ・本物の画面25ページ・答え合わせ全部・確定わざ構成）。
+      # 「止める」が1件でもあれば公開しない（データは前の日のまま）。結果はお知らせと .github/inspect_report.json（チャットの始めの知らせ）に出す
+      - name: 画面なしブラウザを入れる（データの自動点検用）
+        run: npx -y playwright@1 install --with-deps --only-shell chromium
+
+      - name: データの自動点検（止める項目があれば公開しない）
+        id: inspect
+        run: |
+          set +e
+          python3 data_inspect.py --ci --base HEAD | tee /tmp/inspect.txt
+          code=${PIPESTATUS[0]}
+          if [ -f .github/inspect_report.md ] && [ "$(python3 -c "import json;print(json.load(open('.github/inspect_report.json'))['status'])")" != "ok" ]; then
+            cat .github/inspect_report.md >> changes.md
+          fi
+          if [ "$code" = "0" ]; then echo "stop=0" >> "$GITHUB_OUTPUT"; else echo "stop=1" >> "$GITHUB_OUTPUT"; fi
+          exit 0
+
       - name: 更新内容を実行結果ページに表示
         run: cat changes.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: 変更があればそのまま公開
         id: commit
+        if: steps.inspect.outputs.stop != '1'
         env:
           HEADLINE: ${{ steps.build.outputs.headline }}
         run: |
@@ -110,7 +130,7 @@ jobs:
       # 取り寄せ先どうしの食い違いの控え（source_diff.json）は、データに変化が無い日でも保存する（お知らせは立てない）
       - name: 公式ニュースの読み取り記録を保存
         run: |
-          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json
+          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -122,7 +142,7 @@ jobs:
       # 変化があった回だけ、短い要約を「📢 GOナビのお知らせ」1つにコメントで足す＝メール1通（.github/notify.sh・2026-11-08タダシさん指示）。
       # 要約すると中身が残らない回（内部データの調整のみ・毎回同じ一覧だけ）は送らない
       - name: 更新内容をお知らせする
-        if: steps.commit.outputs.changed == '1'
+        if: steps.commit.outputs.changed == '1' || steps.inspect.outputs.stop == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
