@@ -628,7 +628,7 @@ def i8_answer(rep, ctx):
             diff.append(f'{lgja.get(lg, lg)} {"シャドウ" if sh else ""}{P["pokemon"][k]["n"]}: いま {" / ".join(nm(m) for m in mvs)}'
                         f' → 情報元 {" / ".join(nm(m) for m in rec)}')
     if kept:
-        rep.ok('I8', f'情報元の推奨と違うが、タダシさんの決めた例外なので合わせない {len(kept)}件', kept)
+        rep.add('I8', '確認済み', f'情報元の推奨と違うが、タダシさんの決めた例外なので合わせない {len(kept)}件', kept)
     if diff:
         ctx['answer_diff'] = diff_rows
         rep.warn('I8', f'確定わざ構成で、情報元のいまの推奨と違うもの {len(diff)}件（pvp-tests/answer_key.js）', diff, fix=['answer'])

@@ -24,6 +24,6 @@ if ! git diff --cached --quiet; then
   git config user.name "github-actions[bot]"
   git config user.email "github-actions[bot]@users.noreply.github.com"
   git commit -m "chore: お知らせの控えを更新"
-  git pull --rebase
+  git pull --rebase --autostash
   git push
 fi

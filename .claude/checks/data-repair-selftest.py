@@ -59,6 +59,21 @@ def answer_old(wt):
     open(f, 'w', encoding='utf-8').write(src[:i] + json.dumps(ans, ensure_ascii=False, indent=1) + src[j:])
 
 
+def keep_old(wt):
+    """上の壊し方に加えて、その行をタダシさんの例外（answer_keep）にする"""
+    answer_old(wt)
+    f = os.path.join(wt, '.github/auto_policy.json')
+    d = json.load(open(f, encoding='utf-8'))
+    d['answer_keep'] = list(d.get('answer_keep') or []) + ['1500:clefable']
+    json.dump(d, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+def row_kept(wt):
+    f = os.path.join(wt, 'pvp-tests/answer_key.js')
+    src = open(f, encoding='utf-8').read()
+    return json.loads(src[src.index('{'):src.rindex('}') + 1])['1500']['clefable'] == ['FAIRY_WIND', 'METEOR_MASH', 'SWIFT']
+
+
 def build(wt, *scripts):
     for s in scripts:
         subprocess.run([sys.executable, os.path.join(wt, s)], cwd=wt, capture_output=True, text=True, timeout=900)
@@ -80,6 +95,8 @@ CASES = {
                      build(wt, 'build_data.py', 'build_pvp_data.py')], 'I1,I2,I3', True),
         ('確定わざ構成がシーズン前のまま → 情報元の推奨に自動で合わせて直る',
          lambda wt: [answer_old(wt)], 'I8', True, '15d39c73', '⚠️ I8'),
+        ('確定わざ構成の例外の行 → 合わせずに残す（点検もエラーにならない）',
+         lambda wt: [keep_old(wt)], 'I8', 'keep', '15d39c73', '例外なので合わせない'),
         ('プログラム自体が壊れた → 直せないので「止める」が残る',
          lambda wt: [open(os.path.join(wt, 'assets/pvp-engine.js'), 'a').write('\nbroken(;\n')], 'I6', False),
     ],
@@ -101,7 +118,10 @@ def main():
             r = run(wt, ['--fix', '--only', only], base=base)
             after_bad = (mark in r.stdout)
             fixed = [l.strip() for l in r.stdout.split('\n') if l.strip().startswith('✔ ') and ('直した' in l or '補った' in l or '作り直した' in l or '合わせた' in l)]
-            if not broke:
+            if fixable == 'keep':   # 直してはいけない行: 知らせが出て、行がそのまま・止めるが無い
+                ok = broke and row_kept(wt) and '⛔' not in r.stdout
+                why = '例外の行は合わせずに残った' if ok else '例外の行の扱いがおかしい\n' + r.stdout[-900:]
+            elif not broke:
                 ok, why = False, '壊したのに点検が見つけなかった（壊し方か点検の誤り）\n' + before.stdout[-600:]
             elif fixable:
                 ok, why = (not after_bad), ('直った: ' + ' ／ '.join(fixed[:3])) if not after_bad else '直らなかった\n' + r.stdout[-900:]
