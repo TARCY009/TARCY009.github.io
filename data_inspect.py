@@ -57,7 +57,7 @@ PAGES = ['/', '/dps/', '/raid/', '/type-dps/?t=rock', '/gym-attack/', '/gym-defe
 
 # 手元にしか無い検査（GitHub の実行環境では流せない）
 LOCAL_ONLY_CHECKS = {'gbl-engine',      # 答えの元（pvp-tests/engine-test.html）は公開しないので手元だけにある
-                     'data-selftest'}   # 点検の点検（作り直したばかりのデータでは「壊していない状態」の前提が成り立たない）
+                     'data-selftest', 'data-repair-a', 'data-repair-b'}   # 点検の点検（作り直したばかりのデータでは「壊していない状態」の前提が成り立たない）
 
 
 # ---------------------------------------------------------------- 小さな道具
@@ -117,12 +117,13 @@ class Report:
     def __init__(self):
         self.items = []
 
-    def add(self, code, level, msg, detail=None):
+    def add(self, code, level, msg, detail=None, fix=None):
         self.items.append({'code': code, 'level': level, 'msg': msg, 'detail': (detail or [])[:40],
-                           'more': max(0, len(detail or []) - 40)})
+                           'more': max(0, len(detail or []) - 40), 'fix': list(fix or [])})
 
-    def stop(self, code, msg, detail=None): self.add(code, '止める', msg, detail)
-    def warn(self, code, msg, detail=None): self.add(code, '要確認', msg, detail)
+    # fix = この問題を自動で直す方法（FIXERS の名前・上から順に試す）。無ければ自動では直せない
+    def stop(self, code, msg, detail=None, fix=None): self.add(code, '止める', msg, detail, fix)
+    def warn(self, code, msg, detail=None, fix=None): self.add(code, '要確認', msg, detail, fix)
     def ok(self, code, msg): self.add(code, '確認済み', msg)
 
     def count(self, level):
@@ -259,7 +260,8 @@ def i1_shape(rep, ctx):
             if miss:
                 bad.append(f'環境上位 {lg} {q["n"]} の確定わざ {miss} を覚えない')
     if bad:
-        rep.stop('I1', f'データの形に問題が{len(bad)}件', bad)
+        names = any(('日本語でない' in b) or ('わざの表に無い' in b) for b in bad)
+        rep.stop('I1', f'データの形に問題が{len(bad)}件', bad, fix=(['names'] if names else []) + ['rebuild'])
     else:
         rep.ok('I1', f'データの形: 対戦わざ{len(pm)}本・ジムレイドわざ{len(G["moves"])}本・ポケモン{len(P["pokemon"])}匹・'
                      f'各ツールのデータ（レイド火力・ジム挑戦・ジム防衛・マックスバトル・個体値チェッカー・環境上位）が最新')
@@ -316,9 +318,9 @@ def i2_gm(rep, ctx):
             msg = f'ジム・レイド {v["n"]}({k}) ツール{mine} ／ ゲーム内{got}'
             (stop if k in chg_g else warn).append(msg)
     if stop:
-        rep.stop('I2', f'今回変わったわざがゲーム内データと合わない（{len(stop)}本）', stop)
+        rep.stop('I2', f'今回変わったわざがゲーム内データと合わない（{len(stop)}本）', stop, fix=['rebuild'])
     if warn:
-        rep.warn('I2', f'前からゲーム内データと合わないわざ（{len(warn)}本・情報元の遅れの可能性）', warn)
+        rep.warn('I2', f'前からゲーム内データと合わないわざ（{len(warn)}本・情報元の遅れの可能性）', warn, fix=['rebuild'])
     if not stop and not warn:
         rep.ok('I2', f'ゲーム内データとの突き合わせ: 対戦わざ{n}本・ジムレイドわざ{m2}本がすべて一致')
 
@@ -421,7 +423,7 @@ def i3_diff(rep, ctx):
     ctx['pchg'] = pchg
     ctx['learn_add'] = {k for k, e in P['pokemon'].items() if Po['pokemon'].get(k) and _learn(e) - _learn(Po['pokemon'][k])}
     if stop:
-        rep.stop('I3', f'2つの情報元で種族値が合わない（{len(stop)}件）', stop)
+        rep.stop('I3', f'2つの情報元で種族値が合わない（{len(stop)}件）', stop, fix=['rebuild'])
     if warn:
         rep.warn('I3', f'差分のうち確かめるべきもの（{len(warn)}件）', warn)
     rep.ok('I3', f'前の版（{ctx["base"]}）からの変化 {len(lines)}件' + ('' if lines else '（データに変化なし）'))
@@ -431,15 +433,18 @@ def i3_diff(rep, ctx):
 # ---------------------------------------------------------------- I4 公式発表
 @guarded('I4', '公式発表との照合')
 def i4_official(rep, ctx):
+    import importlib
     import season_moves as sm
+    sm = importlib.reload(sm)   # 自動修理で表を作り直したあとの点検し直しで、古い表を使い続けないように読み直す
     today = datetime.datetime.now(JST).date()
     start = datetime.date.fromisoformat(sm.SEASON['start'])
     lines, todo, odd, skip = sm.check(ctx['pvp'], ctx['go'])
     if odd:
         rep.stop('I4', f'シーズン「{sm.SEASON["name"]}」の表とデータが食い違う（{odd}件・わざIDの対応づけか反映の誤り）',
-                 [l for l in lines if l.startswith('- ⚠')])
+                 [l for l in lines if l.startswith('- ⚠')], fix=['season', 'rebuild'])
     elif todo and today >= start:
-        rep.warn('I4', f'シーズン「{sm.SEASON["name"]}」の未反映 {todo}件（情報元の遅れ）', [l for l in lines if l.startswith('- ⏳')])
+        rep.warn('I4', f'シーズン「{sm.SEASON["name"]}」の未反映 {todo}件（情報元の遅れ）', [l for l in lines if l.startswith('- ⏳')],
+                 fix=['rebuild'])
     else:
         rep.ok('I4', f'シーズン「{sm.SEASON["name"]}」の表 {len(sm.MOVE_CHANGES) + len(sm.NEW_LEARNS)}件が反映済み')
     # 記事との全件照合は、シーズンの始まりの前後60日だけ（記事が消えたあとに毎日落ちないように）
@@ -450,7 +455,7 @@ def i4_official(rep, ctx):
             rep.warn('I4', f'公式記事が読めず、表との全件照合ができませんでした（{e}）')
         else:
             if out:
-                rep.stop('I4', f'公式記事と表の食い違い（{len(out)}件・写し漏れか写しまちがい）', out)
+                rep.stop('I4', f'公式記事と表の食い違い（{len(out)}件・写し漏れか写しまちがい）', out, fix=['season'])
             else:
                 rep.ok('I4', f'公式記事（わざの変更{n1}件・覚えるわざ{n2}件）と表が全件一致')
     # 告知台帳との突き合わせ（毎朝の reflect_check.py の結果）
@@ -459,7 +464,7 @@ def i4_official(rep, ctx):
         r = json.load(open(p, encoding='utf-8'))
         leaks = r.get('leaks') or r.get('missing') or []
         if leaks:
-            rep.warn('I4', f'告知台帳のうちツールに入っていないもの（{len(leaks)}件）', [str(x) for x in leaks])
+            rep.warn('I4', f'告知台帳のうちツールに入っていないもの（{len(leaks)}件）', [str(x) for x in leaks], fix=['rebuild'])
 
 
 # ---------------------------------------------------------------- I5 対戦の前後くらべ
@@ -487,7 +492,7 @@ def i5_ab(rep, ctx):
     res = json.loads(r.stdout.strip().split('\n')[-1])
     if res['unexplained']:
         rep.stop('I5', f'変わったわざ・ポケモンと関係ないのに結果が変わった対戦 {len(res["unexplained"])}件（{res["total"]}戦中）',
-                 res['unexplained'])
+                 res['unexplained'], fix=['rebuild'])
     else:
         rep.ok('I5', f'環境上位の総当たり{res["total"]}戦: 結果が変わった{res["changed"]}戦はすべて変わったわざ・ポケモンの対戦'
                      + ('（環境リストも入れ替わっているので、いまのリストで比較）' if meta_changed else ''))
@@ -534,7 +539,7 @@ def i6_pages(rep, ctx):
     finally:
         httpd.shutdown()
     if bad:
-        rep.stop('I6', f'ページの表示に問題（{len(bad)}ページ）', bad)
+        rep.stop('I6', f'ページの表示に問題（{len(bad)}ページ）', bad, fix=['rebuild'])
     else:
         rep.ok('I6', f'わざデータを使う{okn}ページを開き、プログラムのエラー・起動エラー・NaN・undefined・空の画面が0件')
 
@@ -567,13 +572,13 @@ def _dump_with_errors(chrome, url, budget_ms):
 def i7_checks(rep, ctx):
     sys.path.insert(0, os.path.join(ROOT, '.claude', 'checks'))
     import run as checks_run
-    names = [n for n in checks_run.CHECKS if not (ctx['ci'] and n in LOCAL_ONLY_CHECKS)]
+    names = [n for n in checks_run.CHECKS if not (ctx['ci'] and n in LOCAL_ONLY_CHECKS) and n not in ('data-repair-a', 'data-repair-b')]
     r = subprocess.run([sys.executable, os.path.join(ROOT, '.claude/checks/run.py')] + names,
                        capture_output=True, text=True, timeout=1500, cwd=ROOT)
     lines = [l for l in r.stdout.split('\n') if l.startswith(('✔', '✖'))]
     ng = [l for l in lines if l.startswith('✖')]
     if ng or r.returncode != 0:
-        rep.stop('I7', f'答え合わせの不合格 {len(ng)}件（{len(lines)}件中）', ng or [r.stdout[-800:]])
+        rep.stop('I7', f'答え合わせの不合格 {len(ng)}件（{len(lines)}件中）', ng or [r.stdout[-800:]], fix=['rebuild'])
     else:
         rep.ok('I7', f'答え合わせ{len(lines)}種類がすべて合格')
 
@@ -591,6 +596,7 @@ def i8_answer(rep, ctx):
     lgja = {'500': 'リトル', '1500': 'スーパー', '2500': 'ハイパー', '0': 'マスター'}
     cpf = {'500': 500, '1500': 1500, '2500': 2500, '0': 10000}
     diff, same, nor = [], 0, 0
+    diff_rows = []   # (リーグ, 行のキー, 情報元の推奨) … 自動で合わせるときに使う
     for lg, rows in ans.items():
         try:
             rk = {r['speciesId']: r for r in json.loads(_fetch(
@@ -609,26 +615,155 @@ def i8_answer(rep, ctx):
             rec = r['moveset']
             if rec[0] == mvs[0] and set(rec[1:]) == set(mvs[1:]):
                 same += 1; continue
+            diff_rows.append((lg, mid, list(rec)))
             diff.append(f'{lgja.get(lg, lg)} {"シャドウ" if sh else ""}{P["pokemon"][k]["n"]}: いま {" / ".join(nm(m) for m in mvs)}'
                         f' → 情報元 {" / ".join(nm(m) for m in rec)}')
     if diff:
-        rep.warn('I8', f'確定わざ構成で、情報元のいまの推奨と違うもの {len(diff)}件（タダシさんが決める・pvp-tests/answer_key.js）', diff)
+        ctx['answer_diff'] = diff_rows
+        rep.warn('I8', f'確定わざ構成で、情報元のいまの推奨と違うもの {len(diff)}件（pvp-tests/answer_key.js）', diff, fix=['answer'])
     else:
         rep.ok('I8', f'影響を受けた確定わざ構成{same + nor}件は、情報元の推奨と同じか推奨が無い')
 
 
 ALL = [i1_shape, i2_gm, i3_diff, i4_official, i5_ab, i6_pages, i7_checks, i8_answer]
 
+POLICY = os.path.join(ROOT, '.github', 'auto_policy.json')
+PIPELINE = [['build_data.py'], ['gym-attack/build_gym.py'], ['gym-defense/build_defense.py'], ['max-battle/build_max.py'],
+            ['build_pvp_data.py'], ['build_mega_preview.py'], ['iv-checker/build_iv.py'], ['pvp-tests/build_meta_moves.py', '--no-report']]
+
+
+def _policy():
+    try:
+        return json.load(open(POLICY, encoding='utf-8'))
+    except Exception:
+        return {}
+
+
+def fix_rebuild(ctx):
+    """全ツールのデータを、毎朝の自動更新と同じ順で作り直す（作り直し忘れ・情報元の遅れはゲーム内データ優先の段で直る）"""
+    keep = open(os.path.join(ROOT, 'changes.md'), encoding='utf-8').read() if os.path.exists(os.path.join(ROOT, 'changes.md')) else None
+    done = []
+    try:
+        for cmd in PIPELINE:
+            r = subprocess.run([sys.executable] + [os.path.join(ROOT, cmd[0])] + cmd[1:], cwd=ROOT,
+                               capture_output=True, text=True, timeout=900)
+            if r.returncode != 0:
+                return False, f'作り直しが {cmd[0]} で失敗: ' + (r.stderr or r.stdout)[-300:]
+            done.append(cmd[0])
+    finally:
+        if keep is not None:   # 作り直しで同じお知らせが二重に足されないよう、最初の作り直しの分だけにする
+            open(os.path.join(ROOT, 'changes.md'), 'w', encoding='utf-8').write(keep)
+    return True, '全ツールのデータを作り直した（' + '→'.join(os.path.basename(x) for x in done) + '）'
+
+
+def fix_names(ctx):
+    """日本語名の抜けを、本編の公式名から補う（name_fill.py）"""
+    import name_fill
+    got, miss = name_fill.main()
+    if not got:
+        return False, '日本語名の抜けを補えなかった' + (f'（{"、".join(miss[:5])}）' if miss else '')
+    return True, '日本語名を補った: ' + '、'.join(got[:8])
+
+
+def fix_season(ctx):
+    """シーズンの表を公式記事から作り直す（season_auto.py）"""
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'season_auto.py')], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    m = re.search(r'名前が当てられない(\d+)件', r.stdout)   # 「当てられない0件」の文字に反応しないよう件数で見る
+    ok = r.returncode == 0 and bool(m) and m.group(1) == '0'
+    return ok, ('シーズンの表を公式記事から作り直した: ' if ok else 'シーズンの表を作り直せなかった: ') + r.stdout.strip()[-300:]
+
+
+def fix_answer(ctx):
+    """確定わざ構成を情報元のいまの推奨に合わせる（.github/auto_policy.json の answer_key_align が true のときだけ）"""
+    if not _policy().get('answer_key_align'):
+        return False, None   # 決まりで自動では変えない（タダシさんが決める）
+    rows = ctx.get('answer_diff') or []
+    if not rows:
+        return False, None
+    path = os.path.join(ROOT, 'pvp-tests/answer_key.js')
+    src = open(path, encoding='utf-8').read()
+    i, j = src.index('{'), src.rindex('}') + 1
+    ans = json.loads(src[i:j])
+    for lg, mid, rec in rows:
+        ans[lg][mid] = rec
+    open(path, 'w', encoding='utf-8').write(src[:i] + json.dumps(ans, ensure_ascii=False, indent=1) + src[j:])
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'pvp-tests/build_meta_moves.py'), '--no-report'], cwd=ROOT,
+                       capture_output=True, text=True, timeout=300)
+    if r.returncode != 0:
+        return False, '確定わざ構成を書き替えたが、環境上位のわざ構成を作り直せなかった'
+    return True, f'確定わざ構成{len(rows)}件を情報元のいまの推奨に合わせた'
+
+
+# 直す順（名前・シーズンの表を先に直してから作り直す）
+FIXERS = [('names', fix_names), ('season', fix_season), ('answer', fix_answer), ('rebuild', fix_rebuild)]
+
+
+def inspect(base, ci, only=None, quiet=False):
+    h = data_hash()
+    ctx = load_ctx(base); ctx['ci'] = ci
+    rep = Report()
+    if not quiet:
+        print(f'データの自動点検: いまのデータ（指紋 {h}）を {base} とくらべます')
+        if ctx['changed_files']:
+            print('  変わったデータ: ' + '、'.join(ctx['changed_files']))
+    for fn in ALL:
+        if only and fn.code not in only:
+            continue
+        print(f'  {fn.code} {fn.title} …', end='', flush=True)
+        fn(rep, ctx)
+        mine = [x for x in rep.items if x['code'] == fn.code]
+        lv = '止める' if any(x['level'] == '止める' for x in mine) else ('要確認' if any(x['level'] == '要確認' for x in mine) else '確認済み')
+        print(f' {lv}（{ctx.get("times", {}).get(fn.code, 0)}秒）')
+    return h, ctx, rep
+
+
+def auto_fix(base, ci, only=None, rounds=3):
+    """点検 → 直せるものを直す → 点検し直す を、直らなくなるまで（最大 rounds 回）繰り返す。
+    同じ直し方は2回までしか試さない（効かない直しを繰り返さない）。直したことは全部記録に残す"""
+    fixed, tried = [], {}
+    for n in range(1, rounds + 1):
+        print(f'\n── {n}回目の点検 ──')
+        h, ctx, rep = inspect(base, ci, only)
+        want, warn_only = [], set()
+        for it in rep.items:
+            if it['level'] == '確認済み':
+                continue
+            for f in it.get('fix') or []:
+                if f not in want:
+                    want.append(f)
+                if it['level'] == '要確認':
+                    warn_only.add(f)
+        for it in rep.items:   # 止める項目の直し方は2回まで・要確認だけの直し方は1回まで（情報元の遅れは作り直しても直らないことがある）
+            if it['level'] == '止める':
+                warn_only -= set(it.get('fix') or [])
+        todo = [(k, fn) for k, fn in FIXERS if k in want and tried.get(k, 0) < (1 if k in warn_only else 2)]
+        if not todo or n == rounds:
+            return h, ctx, rep, fixed
+        print('  自動で直す: ' + '・'.join(k for k, _ in todo))
+        for k, fn in todo:
+            tried[k] = tried.get(k, 0) + 1
+            try:
+                ok, msg = fn(ctx)
+            except Exception as e:
+                ok, msg = False, f'{k} の直しがエラー（{type(e).__name__}: {e}）'
+            if msg:
+                print(('    ✔ ' if ok else '    ✖ ') + msg)
+                fixed.append({'fix': k, 'ok': ok, 'msg': msg, 'round': n})
+    return h, ctx, rep, fixed
+
 
 # ---------------------------------------------------------------- 実行と記録
-def write_reports(rep, ctx, h):
+def write_reports(rep, ctx, h, fixed=()):
     now = datetime.datetime.now(JST).strftime('%Y-%m-%d %H:%M')
     status = 'stop' if rep.count('止める') else ('warn' if rep.count('要確認') else 'ok')
     j = {'time': now, 'base': ctx['base'], 'hash': h, 'status': status,
          'stop': rep.count('止める'), 'warn': rep.count('要確認'), 'items': rep.items,
-         'diff': (ctx.get('diff_lines') or [])[:200], 'times': ctx.get('times', {})}
+         'diff': (ctx.get('diff_lines') or [])[:200], 'times': ctx.get('times', {}), 'fixed': list(fixed)}
     md = [f'### 🔍 データの自動点検（{now}）: ' + {'ok': '問題0件', 'warn': f'要確認 {j["warn"]}件',
                                                    'stop': f'止める {j["stop"]}件（公開していません）'}[status], '']
+    if fixed:
+        md += [f'- 🛠 自動で直した: {f["msg"]}' for f in fixed if f['ok']]
+        md += [f'- ✖ 自動で直せなかった: {f["msg"]}' for f in fixed if not f['ok']]
     for it in rep.items:
         if it['level'] == '確認済み':
             continue
@@ -647,22 +782,18 @@ def main():
     if not base:
         subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=ROOT, capture_output=True, timeout=120)
         base = 'origin/main'
-    h = data_hash()
-    ctx = load_ctx(base); ctx['ci'] = ci
-    rep = Report()
-    print(f'データの自動点検: いまのデータ（指紋 {h}）を {base} とくらべます')
-    if ctx['changed_files']:
-        print('  変わったデータ: ' + '、'.join(ctx['changed_files']))
-    for fn in ALL:
-        if only and fn.code not in only:
-            continue
-        print(f'  {fn.code} {fn.title} …', end='', flush=True)
-        fn(rep, ctx)
-        mine = [x for x in rep.items if x['code'] == fn.code]
-        lv = '止める' if any(x['level'] == '止める' for x in mine) else ('要確認' if any(x['level'] == '要確認' for x in mine) else '確認済み')
-        print(f' {lv}（{ctx.get("times", {}).get(fn.code, 0)}秒）')
-    j, md = write_reports(rep, ctx, h)
+    if '--fix' in args:
+        h, ctx, rep, fixed = auto_fix(base, ci, only)
+    else:
+        h, ctx, rep = inspect(base, ci, only)
+        fixed = []
+    j, md = write_reports(rep, ctx, h, fixed)
     print()
+    if fixed:
+        print('🛠 自動で直したこと')
+        for f in fixed:
+            print(('   ✔ ' if f['ok'] else '   ✖ ') + f['msg'])
+        print()
     for it in rep.items:
         mark = {'止める': '⛔', '要確認': '⚠️', '確認済み': '✅'}[it['level']]
         print(f'{mark} {it["code"]} {it["msg"]}')
@@ -679,9 +810,11 @@ def main():
     if not only:
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         json.dump({'hash': h, 'status': j['status'], 'stop': j['stop'], 'warn': j['warn'], 'time': j['time'], 'base': base,
-                   'warns': [it['msg'] for it in rep.items if it['level'] == '要確認']},
+                   'warns': [it['msg'] for it in rep.items if it['level'] == '要確認'],
+                   'fixed': [f['msg'] for f in fixed if f['ok']]},
                   open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'\n結果: ' + {'ok': '問題0件', 'warn': f'要確認 {j["warn"]}件（止める項目は0件）', 'stop': f'止める {j["stop"]}件'}[j['status']])
+    print(f'\n結果: ' + {'ok': '問題0件', 'warn': f'要確認 {j["warn"]}件（止める項目は0件）', 'stop': f'止める {j["stop"]}件'}[j['status']]
+          + (f'（自動で直した {sum(1 for f in fixed if f["ok"])}件）' if fixed else ''))
     sys.exit(1 if j['status'] == 'stop' else 0)
 
 

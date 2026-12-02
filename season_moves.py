@@ -120,6 +120,30 @@ NEW_LEARNS = [
     ('オムスター',            'omastar',            'OMASTAR',          'SCALD',          'SCALD'),
 ]
 
+# ===== 公式記事から自動で作った表（season_auto.py・2026-12-02） =====
+# 手の表と同じか新しいシーズンなら、自動の表を使う（手の写し漏れ・写しまちがいを起こさないため）。
+# 同じ記事なら、手の表にしか無い補足（note・buff）を引き継ぐ。名前を当てられない行（unmapped）がある間は手の表のまま
+def _use_auto():
+    global SEASON, MOVE_CHANGES, NEW_LEARNS
+    import os as _os
+    p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '.github', 'season_auto.json')
+    try:
+        a = json.load(open(p, encoding='utf-8'))
+    except Exception:
+        return False
+    if a.get('unmapped') or not a.get('start') or a['start'] < SEASON['start'] or not a.get('move_changes'):
+        return False
+    extra = {c['id']: {k: c[k] for k in ('note', 'buff', 'meter_raid', 'raid_e') if k in c} for c in MOVE_CHANGES} \
+        if a.get('url') == SEASON.get('url') else {}
+    SEASON = {'name': a['season'], 'start': a['start'], 'url': a['url']}
+    MOVE_CHANGES = [{**{k: (tuple(v) if isinstance(v, list) else v) for k, v in c.items()}, **extra.get(c['id'], {})}
+                    for c in a['move_changes']]
+    NEW_LEARNS = [tuple(x) for x in a['new_learns']]
+    return True
+
+
+AUTO = _use_auto()
+
 METER_JA = {'easy': 'メーター易化', 'hard': 'メーター難化'}
 
 

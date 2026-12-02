@@ -202,7 +202,7 @@ def run_checks(names, conf):
     if not checks:
         return True, ''
     r = subprocess.run([sys.executable, str(ROOT / '.claude/checks/run.py')] + checks,
-                       cwd=ROOT, capture_output=True, text=True, timeout=300)
+                       cwd=ROOT, capture_output=True, text=True, timeout=570)
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 

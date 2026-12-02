@@ -392,6 +392,17 @@ def main():
             print('警告: MANUAL_MEGA_PVP の元がありません →', src); continue
         pokes[sid] = {'n': nm, 'dex': b['dex'], 'a': a, 'df': df, 'h': h, 'ty': ty,
                       'q': list(b['q']), 'c': list(b['c']), 'eq': list(b['eq']), 'ec': list(b['ec']), 'r': 1, 'mega': 1}
+    # ゲーム内データを正として、情報元の遅れ・誤りを自動で直す（gm_priority.py・2026-12-02タダシさん指示）。
+    # 実機で確かめた値（verified.py）はこのあとで上書きするので最優先のまま
+    try:
+        import gm_priority
+        _fx = gm_priority.fix_moves(moves, gm) + gm_priority.fix_pokemon(pokes, gm, moves)
+        print(f'ゲーム内データに合わせて直した: {len(_fx)}件')
+        for _x in _fx[:20]: print('  ', _x)
+        _msg = gm_priority.report(_fx)
+        if _msg: open('changes.md', 'a', encoding='utf-8').write(_msg)
+    except Exception as _e:
+        print('ゲーム内データに合わせる段で失敗（情報元のまま続ける）→', _e)
     # 取り寄せ先どうしの食い違い（source_check.py）: 新しく見つかったものだけお知らせに出す
     try:
         _found, _new = source_check.check(gm, pvp['pokemon'], {k: v['n'] for k, v in pokes.items()},

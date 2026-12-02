@@ -125,7 +125,9 @@
    "rules": ".claude/rules/data.md",
    "checklist": ".claude/checklists/data.md",
    "checks": [
-    "data-selftest"
+    "data-selftest",
+    "data-repair-a",
+    "data-repair-b"
    ],
    "paths": [
     "data_inspect.py",
@@ -146,7 +148,11 @@
     ".claude/checks/data-ab.js",
     ".claude/checks/data-inspect-selftest.py",
     ".claude/hooks/data_watch.py",
-    ".github/workflows/update-data.yml"
+    ".github/workflows/update-data.yml",
+    "gm_priority.py",
+    "name_fill.py",
+    "season_auto.py",
+    ".claude/checks/data-repair-selftest.py"
    ]
   }
  }

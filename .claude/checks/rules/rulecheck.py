@@ -50,6 +50,10 @@ def make_handler(scn, party):
             p = urllib.parse.urlparse(self.path).path
             p = posixpath.normpath(urllib.parse.unquote(p)).lstrip('/')
             f = ROOT / p
+            # 期待値（expected/）は記録した時点のデータで作ってあるので、毎日変わる対戦データではなく控え（scn_data.js）で戦わせる。
+            # シーズンのわざ調整でエンジンが正しくても期待値と合わなくなるのを防ぐ（2026-12-02・engine-test と同じ考え方）
+            if p == 'pvp_data.js' and (pathlib.Path(__file__).parent / 'scn_data.js').is_file():
+                f = pathlib.Path(__file__).parent / 'scn_data.js'
             if f.is_dir(): f = f / 'index.html'
             if not f.is_file():
                 self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers(); return

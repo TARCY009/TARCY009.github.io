@@ -26,7 +26,7 @@ BUILDERS = ['build_data.py', 'build_pvp_data.py', 'gym-attack/build_gym.py', 'gy
             'build_meta.py']
 TABLES = BUILDERS + ['season_moves.py', 'verified.py', 'mega_plus_info.py', 'gm_source.py', 'news_auto.py', 'mega_auto.py',
                      'ledger.py', 'pvp-tests/answer_key.js']
-CMD = 'cd /Users/t.t/Desktop/TARCY009.github.io && python3 data_inspect.py'
+CMD = 'cd /Users/t.t/Desktop/TARCY009.github.io && python3 data_inspect.py --fix'
 
 
 def log(msg):
@@ -65,8 +65,8 @@ def need_text(why):
     return (f'【見張り役・データ点検】{why}\n'
             f'ツールのデータが、自動点検（data_inspect.py）を通していない状態です。次を手前で流してください（数分・10分以内）:\n'
             f'    {CMD}\n'
-            f'「止める」が出たら原因を直して流し直す（データの取り違え・作り直し忘れ・公式発表との食い違いなど）。'
-            f'「要確認」はタダシさんに伝える。決まりは .claude/rules/data.md')
+            f'見つけた問題は自動で直して点検し直す（作り直し・日本語名の補い・シーズンの表の作り直し）。'
+            f'それでも残った「止める」は原因を調べて直し、流し直す。「要確認」と「自動で直したこと」はタダシさんに伝える。決まりは .claude/rules/data.md')
 
 
 def main():

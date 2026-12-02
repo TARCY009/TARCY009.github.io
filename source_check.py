@@ -27,7 +27,8 @@ def _gm_index(gm):
 
 def _gm_of(idx, sid):
     up = sid.upper()
-    for c in (up, up.replace('_ALOLAN', '_ALOLA'), up.replace('_PALDEAN', '_PALDEA'), up + '_NORMAL'):
+    # フォルム名の付いた項目を先に（フォルム名の無い項目は古い値のことがある・2026-12-02 ダグトリオ・デオキシスで発覚）
+    for c in (up + '_NORMAL', up, up.replace('_ALOLAN', '_ALOLA'), up.replace('_PALDEAN', '_PALDEA')):
         if c in idx: return idx[c]
     return None
 

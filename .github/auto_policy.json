@@ -1,0 +1,4 @@
+{
+ "_説明": "自動修理の方針（data_inspect.py --fix）。answer_key_align: 確定わざ構成が情報元のいまの推奨と違うとき、自動で合わせるか（false＝タダシさんが決める・要確認で知らせる）",
+ "answer_key_align": false
+}

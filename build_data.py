@@ -372,6 +372,14 @@ GEN9_JA = {'WALKINGWAKE':'ウネルミナモ','IRONLEAVES':'テツノイサハ',
  'SINISTCHA':'ヤバソチャ','OKIDOGI':'イイネイヌ','MUNKIDORI':'マシマシラ','FEZANDIPITI':'キチキギス','OGERPON':'オーガポン',
  'ARCHALUDON':'ブリジュラス','HYDRAPPLE':'カミツオロチ','GOUGINGFIRE':'ウガツホムラ','RAGINGBOLT':'タケルライコ',
  'IRONBOULDER':'テツノイワオ','IRONCROWN':'テツノカシラ','TERAPAGOS':'テラパゴス','PECHARUNT':'モモワロウ'}
+# 日本語名の自動補い（name_fill.py が本編の公式名から .github/auto_names.json に書く・2026-12-02）。手の表があればそちらが勝つ
+try:
+    import os as _os
+    _AUTO_NAMES = json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '.github', 'auto_names.json'), encoding='utf-8'))
+    JP_MOVE_FIX = {**(_AUTO_NAMES.get('moves') or {}), **JP_MOVE_FIX}
+    GEN9_JA = {**(_AUTO_NAMES.get('pokemon') or {}), **GEN9_JA}
+except Exception:
+    pass
 # フォルム日本語名
 TYPE_JA = {'NORMAL':'ノーマル','FIGHTING':'かくとう','FLYING':'ひこう','POISON':'どく','GROUND':'じめん','ROCK':'いわ','BUG':'むし','GHOST':'ゴースト','STEEL':'はがね','FIRE':'ほのお','WATER':'みず','GRASS':'くさ','ELECTRIC':'でんき','PSYCHIC':'エスパー','ICE':'こおり','DRAGON':'ドラゴン','DARK':'あく','FAIRY':'フェアリー'}
 REGION = {'ALOLA':'アローラ','GALARIAN':'ガラル','HISUIAN':'ヒスイ','PALDEA':'パルデア'}

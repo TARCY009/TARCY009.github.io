@@ -11,7 +11,9 @@ import json, os, re, subprocess, sys
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ROOT = REPO   # 試す場所（main() で一時的な写しに切り替える）
 # 写しに重ねる「いまの点検のプログラム」（データではない）
-CODE = ['data_inspect.py', 'gm_source.py', '.claude/checks/data-ab.js', '.claude/checks/run.py']
+CODE = ['data_inspect.py', 'gm_source.py', 'season_moves.py', 'season_auto.py', 'name_fill.py', 'gm_priority.py', 'source_check.py',
+        'build_data.py', 'build_pvp_data.py', '.github/season_auto.json', '.github/auto_names.json',
+        '.claude/checks/data-ab.js', '.claude/checks/run.py']
 
 
 def rd(p):
@@ -53,9 +55,9 @@ CASES = [
     ('環境上位の確定わざを覚えない', lambda: jsedit('assets/meta_moves.js', lambda d: d['1500'].__setitem__('azumarill', ['BUBBLE', 'SOLAR_BEAM', 'ICE_BEAM'])), 'I1', ('I1', '止める')),
     ('マックスバトルの作り直し忘れ', lambda: jsedit('max-battle/data/max_data.js', lambda d: d['cmoves'][0].update(p=999.0)), 'I1', ('I1', '止める')),
     ('説明のつかない対戦結果の変化', lambda: pvp_both(lambda d: d['cpm'].update({'40': d['cpm']['40'] * 1.01})), 'I1,I3,I5', ('I5', '止める')),
-    ('公式記事の覚えるわざを表に写し漏らした', lambda: wr('season_moves.py', rd('season_moves.py').replace(
-        "    ('オムスター',            'omastar',            'OMASTAR',          'SCALD',          'SCALD'),\n".encode(), b'')), 'I4', ('I4', '止める')),
-    ('公式記事の威力を写しまちがえた', lambda: wr('season_moves.py', rd('season_moves.py').replace(b"'pvp': (75, 85)}", b"'pvp': (75, 80)}")), 'I4', ('I4', '止める')),
+    ('公式記事の覚えるわざが表から漏れた', lambda: jedit('.github/season_auto.json', lambda d: d['new_learns'].pop()), 'I4', ('I4', '止める')),
+    ('公式記事の威力を写しまちがえた', lambda: jedit('.github/season_auto.json',
+        lambda d: [c.update(pvp=[75, 80]) for c in d['move_changes'] if c['id'] == 'HEAT_WAVE']), 'I4', ('I4', '止める')),
     ('ページが起動しない', lambda: wr('pvp_data.js', rd('pvp_data.js') + b'\nthis is broken(;'), 'I6', ('I6', '止める')),
 ]
 
@@ -82,7 +84,8 @@ def main():
 
 
 def run_cases():
-    files = ['pvp_data.json', 'pvp_data.js', 'godata.json', 'assets/meta_moves.js', 'max-battle/data/max_data.js', 'season_moves.py']
+    files = ['pvp_data.json', 'pvp_data.js', 'godata.json', 'assets/meta_moves.js', 'max-battle/data/max_data.js', 'season_moves.py',
+             '.github/season_auto.json']
     keep = {p: rd(p) for p in files}
     ng = 0
     try:

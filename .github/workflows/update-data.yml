@@ -40,6 +40,11 @@ jobs:
       - name: 公式ニュースの実装の告知を読む
         run: python3 news_auto.py || echo "公式ニュースは今回読めなかった"
 
+      # シーズンのわざ調整の表を、公式記事から自動で作る（season_auto.py・2026-12-02）。手で写すと写し漏れが起きるため。
+      # シーズンが始まる前に読めたら、そのときのゲージの値を「旧」として控える（公式が向きだけ書いたゲージを、始まったあと数値で照合するため）
+      - name: シーズンのわざ調整の表を公式記事から作る
+        run: python3 season_auto.py || echo "シーズンの記事は今回読めなかった（前の表のまま）"
+
       - name: 火力チェッカーをビルド（差分サマリーも生成）
         id: build
         run: |
@@ -79,10 +84,11 @@ jobs:
       - name: 公式ニュースから読み取ったことをお知らせに足す
         run: if [ -f news_today.md ]; then cat news_today.md >> changes.md; fi
 
-      # ---- データの自動点検（2026-12-02タダシさん指示・決まりは .claude/rules/data.md）----
-      # 作り直したデータを、公開の前に data_inspect.py で点検する（ゲーム内データとの全件照合・前の版との差分・公式発表・
-      # 対戦の前後くらべ・本物の画面25ページ・答え合わせ全部・確定わざ構成）。
-      # 「止める」が1件でもあれば公開しない（データは前の日のまま）。結果はお知らせと .github/inspect_report.json（チャットの始めの知らせ）に出す
+      # ---- データの自動点検と自動修理（2026-12-02タダシさん指示・決まりは .claude/rules/data.md）----
+      # 作り直したデータを、公開の前に data_inspect.py --fix で点検し、見つけた問題は自動で直して点検し直す
+      # （作り直し忘れ・情報元の遅れ＝全ツールを作り直す／日本語名の抜け＝本編の公式名で補う／シーズンの表の誤り＝公式記事から作り直す）。
+      # それでも直らない「止める」が残ったときだけ公開しない（データは前の日のまま）。直したこと・残ったことはお知らせと
+      # .github/inspect_report.json（チャットの始めの知らせ）に出す
       - name: 画面なしブラウザを入れる（データの自動点検用）
         run: npx -y playwright@1 install --with-deps --only-shell chromium
 
@@ -90,7 +96,7 @@ jobs:
         id: inspect
         run: |
           set +e
-          python3 data_inspect.py --ci --base HEAD | tee /tmp/inspect.txt
+          python3 data_inspect.py --ci --fix --base HEAD | tee /tmp/inspect.txt
           code=${PIPESTATUS[0]}
           if [ -f .github/inspect_report.md ] && [ "$(python3 -c "import json;print(json.load(open('.github/inspect_report.json'))['status'])")" != "ok" ]; then
             cat .github/inspect_report.md >> changes.md
@@ -130,7 +136,7 @@ jobs:
       # 取り寄せ先どうしの食い違いの控え（source_diff.json）は、データに変化が無い日でも保存する（お知らせは立てない）
       - name: 公式ニュースの読み取り記録を保存
         run: |
-          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json
+          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/season_auto.json .github/auto_names.json .github/gm_priority.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"

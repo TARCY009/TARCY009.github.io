@@ -53,7 +53,7 @@ jobs:
         run: |
           set +e
           if git diff --quiet assets/meta_lists.js assets/meta_moves.js; then echo "stop=0" >> "$GITHUB_OUTPUT"; exit 0; fi
-          python3 data_inspect.py --ci --base HEAD | tee /tmp/inspect.txt
+          python3 data_inspect.py --ci --fix --base HEAD | tee /tmp/inspect.txt
           code=${PIPESTATUS[0]}
           if [ "$code" = "0" ]; then echo "stop=0" >> "$GITHUB_OUTPUT"; else echo "stop=1" >> "$GITHUB_OUTPUT"; fi
           exit 0
@@ -81,6 +81,8 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add assets/meta_lists.js assets/meta_moves.js pvp-tests/meta_changes.md
+            # 自動修理で作り直したデータ（あれば）も一緒に公開する
+            git add godata.json pvp_data.js pvp_data.json dps/index.html iv-checker/index.html gym-attack/data gym-defense/data max-battle/data pokedex/unreleased.json pokedex/mega_preview.json pokedex/family.json .github/auto_names.json .github/season_auto.json .github/gm_priority.json 2>/dev/null || true
             if [ -f .github/inspect_report.json ]; then git add .github/inspect_report.json; fi
             git commit -m "chore: GBL環境上位リストとわざ構成を自動更新（${HEADLINE}）" \
                        -m "変更の内訳は pvp-tests/meta_changes.md を見てください。"
