@@ -1,18 +1,23 @@
 {
- "time": "2026-12-03 09:00",
+ "time": "2026-12-04 06:05",
  "base": "HEAD",
- "hash": "290cd1ff7b247c5b",
+ "hash": "8516acd2cb704c8e",
  "status": "stop",
- "stop": 1,
+ "stop": 2,
  "warn": 1,
  "items": [
   {
    "code": "I1",
-   "level": "確認済み",
-   "msg": "データの形: 対戦わざ355本・ジムレイドわざ363本・ポケモン1270匹・各ツールのデータ（レイド火力・ジム挑戦・ジム防衛・マックスバトル・個体値チェッカー・環境上位）が最新",
-   "detail": [],
+   "level": "止める",
+   "msg": "データの形に問題が1件",
+   "detail": [
+    "ジム・レイドわざ MULTI_ATTACK_NORMAL の名前が日本語でない（MULTI_ATTACK_NORMAL）"
+   ],
    "more": 0,
-   "fix": []
+   "fix": [
+    "names",
+    "rebuild"
+   ]
   },
   {
    "code": "I2",
@@ -35,7 +40,7 @@
   {
    "code": "I3",
    "level": "確認済み",
-   "msg": "前の版（HEAD）からの変化 2件",
+   "msg": "前の版（HEAD）からの変化 5件",
    "detail": [],
    "more": 0,
    "fix": []
@@ -106,24 +111,45 @@
  ],
  "diff": [
   "ジムレイドわざ れいとうビーム＋ を追加",
+  "ジムレイドわざ MULTI_ATTACK_NORMAL を追加",
+  "ジムレイドのポケモン タイプ：ヌル を追加",
+  "ジムレイドのポケモン シルヴァディ を追加",
   "メガオニゴーリ が覚えた（ジム・レイド）: れいとうビーム＋"
  ],
  "times": {
   "I1": 0.0,
   "I2": 0.3,
   "I3": 0.0,
-  "I4": 0.2,
-  "I5": 5.3,
-  "I6": 17.7,
-  "I7": 50.5,
-  "I8": 0.3
+  "I4": 0.4,
+  "I5": 4.9,
+  "I6": 18.2,
+  "I7": 49.2,
+  "I8": 0.5
  },
  "fixed": [
+  {
+   "fix": "names",
+   "ok": false,
+   "msg": "日本語名の抜けを補えなかった（move MULTI_ATTACK_NORMAL）",
+   "round": 1
+  },
   {
    "fix": "rebuild",
    "ok": true,
    "msg": "全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）",
    "round": 1
+  },
+  {
+   "fix": "names",
+   "ok": false,
+   "msg": "日本語名の抜けを補えなかった（move MULTI_ATTACK_NORMAL）",
+   "round": 2
+  },
+  {
+   "fix": "rebuild",
+   "ok": true,
+   "msg": "全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）",
+   "round": 2
   }
  ]
 }

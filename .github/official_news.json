@@ -22,12 +22,12 @@
   },
   "2026_ana_blue": {
    "dmax": {},
-   "hash": "7b7ad2d23187",
+   "hash": "94c711cc6f6b",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-20",
-   "read": "2026-12-03",
+   "read": "2026-12-04",
    "released": {},
    "shadow": {},
    "title": "「ポケモンジェット 青」就航記念！ANAと『Pokémon GO』のパートナーシップで、新たな冒険へ飛び立とう！",
@@ -35,12 +35,12 @@
   },
   "apple_store_japan": {
    "dmax": {},
-   "hash": "43ad548dde08",
+   "hash": "e3e076919232",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-13",
-   "read": "2026-11-13",
+   "read": "2026-12-04",
    "released": {},
    "shadow": {},
    "title": "日本のApple Storeに新たなポケストップが登場します — Pokémon GO",
@@ -387,12 +387,12 @@
   },
   "gowildarea-global-2026-osaka-gameplay-update": {
    "dmax": {},
-   "hash": "0e7057952cf8",
+   "hash": "907fdae5d9fa",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-11",
-   "read": "2026-12-02",
+   "read": "2026-12-04",
    "released": {},
    "shadow": {},
    "title": "「Pokémon GO ワイルドエリア：グローバル」開催期間中の大阪・難波エリアにおけるゲームプレイについて",
@@ -585,6 +585,157 @@
    "title": "Events – Pokémon GO",
    "url": "https://pokemongo.com/ja/featured-in-person-events"
   },
+  "page:gotour": {
+   "dmax": {},
+   "hash": "f496acce3615",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {},
+   "shadow": {},
+   "title": "Pokémon GO Tour：アローラ地方",
+   "url": "https://pokemongo.com/ja/gotour"
+  },
+  "page:gotour/global": {
+   "dmax": {},
+   "hash": "25a38dcb4a95",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {
+    "silvally": {
+     "name": "シルヴァディ"
+    },
+    "type_null": {
+     "name": "タイプ：ヌル"
+    }
+   },
+   "shadow": {},
+   "title": "Pokémon GO Tour：アローラ地方 – グローバル",
+   "url": "https://pokemongo.com/ja/gotour/global"
+  },
+  "page:gotour/kaohsiung": {
+   "dmax": {},
+   "hash": "3bb2861c3f7b",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {},
+   "shadow": {},
+   "title": "Pokémon GO Tour：アローラ地方 – 高雄",
+   "url": "https://pokemongo.com/ja/gotour/kaohsiung"
+  },
+  "page:gotour/kaohsiung/experiences": {
+   "dmax": {},
+   "hash": "a8a1b4b6c988",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {},
+   "shadow": {},
+   "title": "リアルイベント | Pokémon GO Tour：アローラ地方 – 高雄",
+   "url": "https://pokemongo.com/ja/gotour/kaohsiung/experiences"
+  },
+  "page:gotour/kaohsiung/gameplay": {
+   "dmax": {},
+   "hash": "387c65123e54",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {
+    "silvally": {
+     "name": "シルヴァディ"
+    },
+    "type_null": {
+     "name": "タイプ：ヌル"
+    }
+   },
+   "shadow": {},
+   "title": "イベントのゲームプレイ | Pokémon GO Tour：アローラ地方 – 高雄",
+   "url": "https://pokemongo.com/ja/gotour/kaohsiung/gameplay"
+  },
+  "page:gotour/kaohsiung/ultra-night": {
+   "dmax": {},
+   "hash": "3943f43a04ff",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {},
+   "shadow": {},
+   "title": "ウルトラナイト | Pokémon GO Tour：アローラ地方 – 高雄",
+   "url": "https://pokemongo.com/ja/gotour/kaohsiung/ultra-night"
+  },
+  "page:gotour/losangeles": {
+   "dmax": {},
+   "hash": "b1f020c79463",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {},
+   "shadow": {},
+   "title": "Pokémon GO Tour：アローラ地方 – Los Angeles",
+   "url": "https://pokemongo.com/ja/gotour/losangeles"
+  },
+  "page:gotour/losangeles/experiences": {
+   "dmax": {},
+   "hash": "7534b72c4094",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {},
+   "shadow": {},
+   "title": "リアルイベント | Pokémon GO Tour：アローラ地方 – Los Angeles",
+   "url": "https://pokemongo.com/ja/gotour/losangeles/experiences"
+  },
+  "page:gotour/losangeles/gameplay": {
+   "dmax": {},
+   "hash": "82862df79248",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {
+    "silvally": {
+     "name": "シルヴァディ"
+    },
+    "type_null": {
+     "name": "タイプ：ヌル"
+    }
+   },
+   "shadow": {},
+   "title": "イベントのゲームプレイ | Pokémon GO Tour：アローラ地方 – Los Angeles",
+   "url": "https://pokemongo.com/ja/gotour/losangeles/gameplay"
+  },
+  "page:gotour/losangeles/ultra-night": {
+   "dmax": {},
+   "hash": "636e9d596f9d",
+   "mega_new": {},
+   "notes": [],
+   "plus": {},
+   "published": "2026-12-04",
+   "read": "2026-12-04",
+   "released": {},
+   "shadow": {},
+   "title": "ウルトラナイト | Pokémon GO Tour：アローラ地方 – Los Angeles",
+   "url": "https://pokemongo.com/ja/gotour/losangeles/ultra-night"
+  },
   "page:gowildarea": {
    "dmax": {},
    "hash": "3ba9c3568e53",
@@ -701,12 +852,12 @@
      "name": "ユクシー"
     }
    },
-   "hash": "c01781dfcc85",
+   "hash": "2d99a0da5b10",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-12",
-   "read": "2026-12-02",
+   "read": "2026-12-04",
    "released": {},
    "shadow": {},
    "title": "「Pokémon GO：うたた寝の途」へようこそ",
@@ -714,12 +865,12 @@
   },
   "page:seasons/daydream-destinations": {
    "dmax": {},
-   "hash": "c01781dfcc85",
+   "hash": "2d99a0da5b10",
    "mega_new": {},
    "notes": [],
    "plus": {},
    "published": "2026-11-25",
-   "read": "2026-12-02",
+   "read": "2026-12-04",
    "released": {},
    "shadow": {},
    "title": "「Pokémon GO：うたた寝の途」へようこそ",
@@ -1182,58 +1333,76 @@
    "url": "https://pokemongo.com/ja/news/winter-holiday-2026"
   },
   {
+   "date": "2026-12-04",
+   "id": "page:gotour/global:716bb55d",
+   "kind": "auto",
+   "slug": "page:gotour/global",
+   "text": "タイプ：ヌル（type_null）の実装の告知 → 未実装の印を外して全ツールに入れる",
+   "title": "Pokémon GO Tour：アローラ地方 – グローバル",
+   "url": "https://pokemongo.com/ja/gotour/global"
+  },
+  {
+   "date": "2026-12-04",
+   "id": "page:gotour/global:e7cf5de3",
+   "kind": "auto",
+   "slug": "page:gotour/global",
+   "text": "シルヴァディ（silvally）の実装の告知 → 未実装の印を外して全ツールに入れる",
+   "title": "Pokémon GO Tour：アローラ地方 – グローバル",
+   "url": "https://pokemongo.com/ja/gotour/global"
+  },
+  {
    "id": "reflect:boss:85cb8b80",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「アローラペルシアン」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:df50a2dc",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「エレキブル」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:3cb12c2b",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「サザンドラ」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:2592d92c",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「ドサイドン」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:86938a72",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「ニャイキング」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:629c694b",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「ペルシアン」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:6dc4a349",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「マニューラ」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   },
   {
    "id": "reflect:boss:96df17c5",
    "kind": "reflect",
-   "date": "2026-12-02",
+   "date": "2026-12-03",
    "title": "マックスバトルのボス",
    "text": "ボス「マルヤクデ」の設定値（HP・防御CPM）が未登録＝既定値で計算中"
   }

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-02",
+ "date": "2026-12-03",
  "problems": [],
  "info": {
   "bosses_without_params": [
@@ -104,10 +104,10 @@
    "ルガルガン（まひる）"
   ],
   "counts": {
-   "ledger": 45,
-   "godata": 1139,
-   "pvp_released": 1140,
-   "gym": 1139,
+   "ledger": 47,
+   "godata": 1141,
+   "pvp_released": 1142,
+   "gym": 1141,
    "defense": 958,
    "iv": 1298,
    "max": 119

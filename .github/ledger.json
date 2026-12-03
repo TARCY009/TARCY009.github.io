@@ -9,6 +9,22 @@
  },
  {
   "kind": "pokemon",
+  "name": "シルヴァディ",
+  "pve": null,
+  "pvp": "silvally",
+  "source": "ニュース:page:gotour/global・ニュース:page:gotour/kaohsiung/gameplay・ニュース:page:gotour/losangeles/gameplay",
+  "note": ""
+ },
+ {
+  "kind": "pokemon",
+  "name": "タイプ：ヌル",
+  "pve": null,
+  "pvp": "type_null",
+  "source": "ニュース:page:gotour/global・ニュース:page:gotour/kaohsiung/gameplay・ニュース:page:gotour/losangeles/gameplay",
+  "note": ""
+ },
+ {
+  "kind": "pokemon",
   "name": "ナマコブシ",
   "pve": null,
   "pvp": "pyukumuku",
