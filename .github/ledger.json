@@ -153,6 +153,14 @@
  },
  {
   "kind": "plus",
+  "name": "メガオニゴーリ",
+  "pve": "GLALIE_MEGA",
+  "pvp": null,
+  "source": "ニュース:winter-holiday-2026・手の表:mega_plus_info.MEGA_PLUS_INFO",
+  "note": "れいとうビーム＋（元わざ ICE_BEAM・レイド威力 170）"
+ },
+ {
+  "kind": "plus",
   "name": "メガシャンデラ",
   "pve": "CHANDELURE_MEGA",
   "pvp": null,

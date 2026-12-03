@@ -938,6 +938,29 @@
    "title": "「黄昏時の願い」イベントで、星空の下に集まろう",
    "url": "https://pokemongo.com/ja/news/twilight-wishes-2026"
   },
+  "winter-holiday-2026": {
+   "dmax": {},
+   "hash": "a3bc883a6427",
+   "mega_new": {},
+   "notes": [],
+   "plus": {
+    "GLALIE_MEGA": {
+     "base": "ICE_BEAM",
+     "buff": null,
+     "effect": "",
+     "move": "れいとうビーム＋",
+     "name": "メガオニゴーリ",
+     "pvp": 80,
+     "raid": 170
+    }
+   },
+   "published": "2026-12-03",
+   "read": "2026-12-03",
+   "released": {},
+   "shadow": {},
+   "title": "『Pokémon GO』の「ウィンターイベント」で、冬らしい出会いを楽しもう",
+   "url": "https://pokemongo.com/ja/news/winter-holiday-2026"
+  },
   "world-space-week-2026": {
    "hash": "4d686f438288",
    "notes": [],
@@ -1148,6 +1171,15 @@
    "text": "メガヤドランの＋わざ「ひやみず＋」 レイド威力160・対戦威力45・効果「相手の「こうげき」を必ず1段階下げます。」（レイドは元わざの時間・ゲージ1本で計算。対戦は消費ゲージが分かるまで入れない）",
    "title": "『Pokémon GO』の「熱帯楽園」イベントで南国気分を味わおう！",
    "url": "https://pokemongo.com/ja/news/tropical-paradise-2026"
+  },
+  {
+   "date": "2026-12-03",
+   "id": "winter-holiday-2026:d39636e0",
+   "kind": "auto",
+   "slug": "winter-holiday-2026",
+   "text": "メガオニゴーリの＋わざ「れいとうビーム＋」 レイド威力170・対戦威力80（レイドは元わざの時間・ゲージ1本で計算。対戦は消費ゲージが分かるまで入れない）",
+   "title": "『Pokémon GO』の「ウィンターイベント」で、冬らしい出会いを楽しもう",
+   "url": "https://pokemongo.com/ja/news/winter-holiday-2026"
   },
   {
    "id": "reflect:boss:85cb8b80",
