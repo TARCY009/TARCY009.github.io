@@ -1,7 +1,7 @@
 {
- "time": "2026-12-04 19:31",
+ "time": "2026-12-05 00:02",
  "base": "HEAD",
- "hash": "8516acd2cb704c8e",
+ "hash": "40cac846727d5674",
  "status": "stop",
  "stop": 2,
  "warn": 1,
@@ -9,9 +9,26 @@
   {
    "code": "I1",
    "level": "止める",
-   "msg": "データの形に問題が1件",
+   "msg": "データの形に問題が18件",
    "detail": [
-    "ジム・レイドわざ MULTI_ATTACK_NORMAL の名前が日本語でない（MULTI_ATTACK_NORMAL）"
+    "ジム・レイドわざ MULTI_ATTACK_NORMAL の名前が日本語でない（MULTI_ATTACK_NORMAL）",
+    "ジム・レイドわざ MULTI_ATTACK_FIGHTING の名前が日本語でない（MULTI_ATTACK_FIGHTING）",
+    "ジム・レイドわざ MULTI_ATTACK_FLYING の名前が日本語でない（MULTI_ATTACK_FLYING）",
+    "ジム・レイドわざ MULTI_ATTACK_POISON の名前が日本語でない（MULTI_ATTACK_POISON）",
+    "ジム・レイドわざ MULTI_ATTACK_GROUND の名前が日本語でない（MULTI_ATTACK_GROUND）",
+    "ジム・レイドわざ MULTI_ATTACK_ROCK の名前が日本語でない（MULTI_ATTACK_ROCK）",
+    "ジム・レイドわざ MULTI_ATTACK_BUG の名前が日本語でない（MULTI_ATTACK_BUG）",
+    "ジム・レイドわざ MULTI_ATTACK_GHOST の名前が日本語でない（MULTI_ATTACK_GHOST）",
+    "ジム・レイドわざ MULTI_ATTACK_STEEL の名前が日本語でない（MULTI_ATTACK_STEEL）",
+    "ジム・レイドわざ MULTI_ATTACK_FIRE の名前が日本語でない（MULTI_ATTACK_FIRE）",
+    "ジム・レイドわざ MULTI_ATTACK_WATER の名前が日本語でない（MULTI_ATTACK_WATER）",
+    "ジム・レイドわざ MULTI_ATTACK_GRASS の名前が日本語でない（MULTI_ATTACK_GRASS）",
+    "ジム・レイドわざ MULTI_ATTACK_ELECTRIC の名前が日本語でない（MULTI_ATTACK_ELECTRIC）",
+    "ジム・レイドわざ MULTI_ATTACK_PSYCHIC の名前が日本語でない（MULTI_ATTACK_PSYCHIC）",
+    "ジム・レイドわざ MULTI_ATTACK_ICE の名前が日本語でない（MULTI_ATTACK_ICE）",
+    "ジム・レイドわざ MULTI_ATTACK_DRAGON の名前が日本語でない（MULTI_ATTACK_DRAGON）",
+    "ジム・レイドわざ MULTI_ATTACK_DARK の名前が日本語でない（MULTI_ATTACK_DARK）",
+    "ジム・レイドわざ MULTI_ATTACK_FAIRY の名前が日本語でない（MULTI_ATTACK_FAIRY）"
    ],
    "more": 0,
    "fix": [
@@ -40,7 +57,7 @@
   {
    "code": "I3",
    "level": "確認済み",
-   "msg": "前の版（HEAD）からの変化 5件",
+   "msg": "前の版（HEAD）からの変化 22件",
    "detail": [],
    "more": 0,
    "fix": []
@@ -111,7 +128,24 @@
  ],
  "diff": [
   "ジムレイドわざ れいとうビーム＋ を追加",
+  "ジムレイドわざ MULTI_ATTACK_BUG を追加",
+  "ジムレイドわざ MULTI_ATTACK_DARK を追加",
+  "ジムレイドわざ MULTI_ATTACK_DRAGON を追加",
+  "ジムレイドわざ MULTI_ATTACK_ELECTRIC を追加",
+  "ジムレイドわざ MULTI_ATTACK_FAIRY を追加",
+  "ジムレイドわざ MULTI_ATTACK_FIGHTING を追加",
+  "ジムレイドわざ MULTI_ATTACK_FIRE を追加",
+  "ジムレイドわざ MULTI_ATTACK_FLYING を追加",
+  "ジムレイドわざ MULTI_ATTACK_GHOST を追加",
+  "ジムレイドわざ MULTI_ATTACK_GRASS を追加",
+  "ジムレイドわざ MULTI_ATTACK_GROUND を追加",
+  "ジムレイドわざ MULTI_ATTACK_ICE を追加",
   "ジムレイドわざ MULTI_ATTACK_NORMAL を追加",
+  "ジムレイドわざ MULTI_ATTACK_POISON を追加",
+  "ジムレイドわざ MULTI_ATTACK_PSYCHIC を追加",
+  "ジムレイドわざ MULTI_ATTACK_ROCK を追加",
+  "ジムレイドわざ MULTI_ATTACK_STEEL を追加",
+  "ジムレイドわざ MULTI_ATTACK_WATER を追加",
   "ジムレイドのポケモン タイプ：ヌル を追加",
   "ジムレイドのポケモン シルヴァディ を追加",
   "メガオニゴーリ が覚えた（ジム・レイド）: れいとうビーム＋"
@@ -120,17 +154,17 @@
   "I1": 0.0,
   "I2": 0.3,
   "I3": 0.0,
-  "I4": 0.1,
+  "I4": 0.7,
   "I5": 5.0,
-  "I6": 17.3,
-  "I7": 48.1,
-  "I8": 0.3
+  "I6": 18.4,
+  "I7": 48.7,
+  "I8": 0.5
  },
  "fixed": [
   {
    "fix": "names",
    "ok": false,
-   "msg": "日本語名の抜けを補えなかった（move MULTI_ATTACK_NORMAL）",
+   "msg": "日本語名の抜けを補えなかった（move MULTI_ATTACK_BUG、move MULTI_ATTACK_DARK、move MULTI_ATTACK_DRAGON、move MULTI_ATTACK_ELECTRIC、move MULTI_ATTACK_FAIRY）",
    "round": 1
   },
   {
