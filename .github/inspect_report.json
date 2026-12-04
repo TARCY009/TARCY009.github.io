@@ -1,5 +1,5 @@
 {
- "time": "2026-12-04 06:05",
+ "time": "2026-12-04 11:56",
  "base": "HEAD",
  "hash": "8516acd2cb704c8e",
  "status": "stop",
@@ -120,11 +120,11 @@
   "I1": 0.0,
   "I2": 0.3,
   "I3": 0.0,
-  "I4": 0.4,
-  "I5": 4.9,
-  "I6": 18.2,
-  "I7": 49.2,
-  "I8": 0.5
+  "I4": 0.3,
+  "I5": 3.1,
+  "I6": 13.9,
+  "I7": 34.5,
+  "I8": 0.7
  },
  "fixed": [
   {
@@ -138,18 +138,6 @@
    "ok": true,
    "msg": "全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）",
    "round": 1
-  },
-  {
-   "fix": "names",
-   "ok": false,
-   "msg": "日本語名の抜けを補えなかった（move MULTI_ATTACK_NORMAL）",
-   "round": 2
-  },
-  {
-   "fix": "rebuild",
-   "ok": true,
-   "msg": "全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）",
-   "round": 2
   }
  ]
 }
