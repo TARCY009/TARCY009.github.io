@@ -1,4 +1,4 @@
-### 🔍 データの自動点検（2026-12-04 11:56）: 止める 2件（公開していません）
+### 🔍 データの自動点検（2026-12-04 19:31）: 止める 2件（公開していません）
 
 - 🛠 自動で直した: 全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）
 - ✖ 自動で直せなかった: 日本語名の抜けを補えなかった（move MULTI_ATTACK_NORMAL）
