@@ -959,7 +959,13 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
         <button id="statbtn" class="evb" title="CP・SCP・アメXLの代わりに、そのPLでの攻撃・防御・HPの実数値を見ます。攻撃はSPアタックの同時発動（攻撃実数値が高いほうが先）の判定に、攻撃・防御はブレイクポイントの計算に使えます">実数値</button>
         <button id="evobtn" class="evb" style="display:none" title="進化する前の姿を同じPL・同じ個体値にしたときのCPを一覧に足します。ゲーム画面ではPLを確認できないため、進化前のいまのCPがこの値を超えていなければ、進化させてもCP制限に収まるという確認に使えます">進化前CP</button>
       </div>
+      <!-- メガの2役・3役だけ(2026-12-05タダシさん指示): 平均のまま｜どのリーグでも100位以内の個体だけ(並びは同じ平均) -->
+      <div class="tblmode" id="narmode" style="display:none">
+        <button id="narall" class="evb act" title="すべての個体を、各リーグで1位の個体のSCPを100%としたときの割合の平均が高い順に並べます">平均順</button>
+        <button id="nar100" class="evb end" title="どのリーグでも100位以内の個体だけを残し、同じ平均の高い順に並べます。該当する個体が無いときは200位以内、300位以内…と自動で広げます">全リーグ100位以内</button>
+      </div>
     </div>
+    <div class="iv-hint" id="narnote" style="display:none;margin:0 0 8px"></div>
     <div class="capsel" id="evorow" style="display:none;margin:0 0 8px"></div>
     <div class="iv-hint" id="evonote" style="display:none;margin:0 0 8px"></div>
     <div class="tblwrap" data-snap-frame>
@@ -1054,6 +1060,7 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
   <ul>
     <li><b>平均</b> ＝ スーパー・ハイパーそれぞれで1位の個体のSCPを100%としたときの割合の平均。この値が高い順に並べます</li>
     <li>表の<b>スーパー</b>・<b>ハイパー</b>の列は、それぞれのリーグでの順位です</li>
+    <li>平均で並べると、片方のリーグが1位なら、もう片方が数百位の個体も上に来ます。一覧の右上で<b>全リーグ100位以内</b>に切り替えると、どのリーグでも100位以内の個体だけを同じ平均の順に並べます（該当する個体が無いポケモンは、200位以内・300位以内…と自動で広げます）。この中に入らない個体は「圏外」と出ます</li>
     <li><b>メガ スーパー＋ハイパー ＋メガ前 ハイパー</b> ＝ メガのスーパー・ハイパーに、メガシンカ前の姿のハイパーを加えた3つの平均で並べます。メガシンカ前の姿をハイパーの上限まで強化しておけば、メガシンカしたときはCPが自動で下がるので、1匹でこの3つに出せます（その個体はメガシンカ前のスーパーには入らないので数えません）。メガシンカ前の姿の最大CPがハイパーに300以上届かないポケモンには出しません</li>
   </ul>
   <h4>リトルカップ（CP500）</h4>
@@ -1087,7 +1094,7 @@ const POKE = [{"i":"bulbasaur","n":"フシギダネ","e":"Bulbasaur","d":1,"a":1
 const state = { p:null, mode:'iv', iv:[10,10,10], league:'gl', cap:50, floor:0, sort:'scp',
   evoCol:false, evoFrom:null, evoChain:[], hdLv:null,   // 進化前CP列(トグル・どの姿から・進化前の系列)／100%チェックで選んだPL
   statCol:false, showN:10, listKey:'',   // 表示「実数値」(CP/SCP/アメXLの列を攻撃/防御/HPに差し替え)／順位一覧を何件出すか(さらに50件見る)／件数を戻す判定用
-  cpNow:null, plNow:null, both:false };   // both=メガの一覧の切り替え(false／'gu'＝スーパー＋ハイパー両立／'ga'＝メガ前も含めたオールインワン)   // いまのCP(任意入力)と、そこから割り出したPL(CPMSの添字。無ければnull)
+  cpNow:null, plNow:null, both:false, nar:false };   // nar=2役・3役を「全リーグ100位以内」にしぼる(既定は平均順のまま)   // both=メガの一覧の切り替え(false／'gu'＝スーパー＋ハイパー両立／'ga'＝メガ前も含めたオールインワン)   // いまのCP(任意入力)と、そこから割り出したPL(CPMSの添字。無ければnull)
 const CAPS = { lc:500, gl:1500, ul:2500, ml:null };   // lc=リトルカップ(CP500・2026-09-04追加)
 
 const floor = Math.floor, sqrt = Math.sqrt;
@@ -1219,6 +1226,20 @@ function bothRows(p, aio){
   return bothCache[key]=rows;
 }
 
+// 2役・3役の「全リーグ100位以内」(2026-12-05タダシさん指示): どのリーグでも100位以内の個体だけ残し、並び(平均)はそのまま。
+// 1件も無ければ200位以内、300位以内…と100ずつ広げる(メガギャラドスの3役など)。順位は残った中で振り直す(同じ平均は同順位)。
+// bothRows のキャッシュは書き換えない(写しに順位を付ける)
+const NAR_STEP=100;
+function narrowRows(rows){
+  if(!state.nar || !rows.length) return {rows, n:0};
+  const worst=r=>Math.max(r.g.rank, r.u.rank, r.bg? r.bg.rank : 0, r.bu? r.bu.rank : 0);
+  let n=NAR_STEP, f=[];
+  while(!(f=rows.filter(r=>worst(r)<=n)).length) n+=NAR_STEP;
+  let prev=null, prevRank=0;
+  f=f.map((r,i)=>{ const o=Object.assign({}, r); if(prev && spEq(prev.sc,o.sc)) o.rank=prevRank; else { o.rank=i+1; prev=o; prevRank=o.rank; } return o; });
+  return {rows:f, n};
+}
+
 function findRank(rows,iv){
   return rows.findIndex(r=>r.ia===iv[0]&&r.id===iv[1]&&r.ih===iv[2]);
 }
@@ -1299,17 +1320,21 @@ function render(){
   if((!mega && state.both) || (state.both==='ga' && !ai)){ state.both=false; syncLgAct(); }
   if(mega){
     const put=(mode)=>{
-      const bRows=bothRows(state.p, mode==='ga'), bIdx=belowFloor? -1 : findRank(bRows, state.iv);
+      const full=bothRows(state.p, mode==='ga'), fIdx=belowFloor? -1 : findRank(full, state.iv);
+      const nr=narrowRows(full), bRows=nr.rows, bIdx=fIdx<0? -1 : findRank(bRows, state.iv);
       const el=document.getElementById('lgr-'+mode);
       if(bIdx>=0){ const r=bRows[bIdx].rank; el.innerHTML=r+'<span class="u">位</span>'; el.className='lgc-r '+medalCls(r); }
+      else if(fIdx>=0){ el.textContent='圏外'; el.className='lgc-r'; }   // しぼった一覧に入らない個体
       else { el.textContent='—'; el.className='lgc-r'; }
-      return [bRows,bIdx];
+      return {rows:bRows, idx:bIdx, full, fIdx, n:nr.n};
     };
     const gu=put('gu'), ga=ai? put('ga') : null;
-    if(state.both==='gu'){ renderBoth(gu[0], gu[1], belowFloor, pool, null); return; }
-    if(state.both==='ga'){ renderBoth(ga[0], ga[1], belowFloor, pool, ai); return; }
+    if(state.both==='gu'){ renderBoth(gu, belowFloor, pool, null); return; }
+    if(state.both==='ga'){ renderBoth(ga, belowFloor, pool, ai); return; }
   }
   ['rktbl','metbl'].forEach(id=>document.getElementById(id).classList.remove('both','aio'));
+  document.getElementById('narmode').style.display='none';
+  document.getElementById('narnote').style.display='none';
   document.getElementById('tblmode').style.display='';
   syncEvoUi();
 
@@ -1422,10 +1447,19 @@ function setTopLabel(n, lg){
   const el=document.getElementById('toplabel');
   el.innerHTML='<span class="tpn">'+state.p.n+'</span><span class="tpl">'+lg+'</span><span class="tpt">'+(n>10? 'TOP'+n : 'TOP10')+'</span>';
 }
-function renderBoth(rows, idx, belowFloor, pool, ai){
+function renderBoth(B, belowFloor, pool, ai){
+  const {rows, idx, full, fIdx, n}=B;
   const sticky=document.getElementById('sticky');
   document.getElementById('result').style.display='block';
   ['tblmode','evorow','evonote'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('narmode').style.display='';
+  document.getElementById('narall').classList.toggle('act', !state.nar);
+  document.getElementById('nar100').classList.toggle('act', !!state.nar);
+  const nn=document.getElementById('narnote');
+  nn.style.display= state.nar? '' : 'none';
+  nn.innerHTML= !state.nar? '' : n>NAR_STEP
+    ? '全リーグ100位以内の個体が無いため、<b>全リーグ'+n+'位以内</b>の'+rows.length+'通りを平均順に並べています'
+    : 'どのリーグでも100位以内の'+rows.length+'通りを平均順に並べています';
   const cls=ai? 'aio' : 'both';
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add(cls); });
   const bn=ai? ai.b.n : '';
@@ -1437,11 +1471,11 @@ function renderBoth(rows, idx, belowFloor, pool, ai){
       ? '<th title="'+(who==='メガ'? state.p.n : bn)+'の'+nm+'リーグ（'+cpt+'）での順位です"><small>'+who+'</small>'+nm+'</th>'
       : '<th title="'+nm+'リーグ（'+cpt+'）での順位です">'+nm+'</th>').join('')+
     '<th title="'+(ai? '各列のリーグで' : 'スーパー・ハイパーそれぞれで')+'1位の個体のSCPを100%としたときの割合の平均です。この値が高い順に並べます">平均</th>';
-  const listKey=[state.p.i,ai?'ga':'gu',state.cap,state.floor].join('|');
+  const listKey=[state.p.i,ai?'ga':'gu',state.cap,state.floor,state.nar?1:0].join('|');
   if(listKey!==state.listKey){ state.listKey=listKey; state.showN=10; }
   const stEl=document.getElementById('lgtstats');
   document.getElementById('lvnote').textContent='';
-  if(idx<0 || !rows.length){
+  if(fIdx<0 || !rows.length){
     if(stEl) stEl.innerHTML='<span class="lgterr">'+(belowFloor? '入力個体値がこの入手方法の最低値('+state.floor+')未満です' : 'この個体はリーグCP制限を満たせません')+'</span>';
     document.getElementById('top10').innerHTML='';
     document.getElementById('mewrap').style.display='none';
@@ -1449,13 +1483,15 @@ function renderBoth(rows, idx, belowFloor, pool, ai){
     sticky.style.display='none'; document.body.classList.remove('has-sticky');
     lastShare=''; scheduleFamily(); return;
   }
-  const me=rows[idx];
+  // しぼった一覧に入らない個体は、元の一覧の行を「圏外」として下の別枠に出す
+  const out=idx<0, me=out? full[fIdx] : rows[idx];
+  const rkTxt=r=>(out && r===me)? '圏外' : r.rank+'位';
   if(stEl) stEl.innerHTML='<span class="lgts"><i>スーパーCP</i><b>'+me.g.cp+'</b></span><span class="lgts"><i>ハイパーCP</i><b>'+me.u.cp+'</b></span>';
   const pc=x=>(Math.floor(x*10000)/100).toFixed(2)+'%';   // 表示は切り捨て(並びと同順位の判定には使わない)
-  const line=r=>'<td><span class="rkc">'+r.rank+'位</span></td><td>'+r.ia+'/'+r.id+'/'+r.ih+'</td>'+cols.map(([k])=>'<td>'+r[k].rank+'位</td>').join('')+'<td>'+pc(r.sc)+'</td>';
+  const line=r=>'<td><span class="rkc">'+rkTxt(r)+'</span></td><td>'+r.ia+'/'+r.id+'/'+r.ih+'</td>'+cols.map(([k])=>'<td>'+r[k].rank+'位</td>').join('')+'<td>'+pc(r.sc)+'</td>';
   const showN=Math.min(state.showN, rows.length);
   document.getElementById('top10').innerHTML=rows.slice(0,showN).map((r,i)=>'<tr'+(i===idx?' class="me"':'')+'>'+line(r)+'</tr>').join('');
-  setTopLabel(showN, ai? '3役' : '2役');
+  setTopLabel(showN, (ai? '3役' : '2役')+(state.nar? '・全リーグ'+n+'位以内' : ''));
   const rest=rows.length-showN;
   document.getElementById('morerow').style.display='flex';
   const mb=document.getElementById('moreBtn'), lb=document.getElementById('lessBtn');
@@ -1463,15 +1499,15 @@ function renderBoth(rows, idx, belowFloor, pool, ai){
   mb.textContent='さらに'+Math.min(50,rest)+'件見る';
   lb.style.display= showN>10 ? '' : 'none';
   const mw=document.getElementById('mewrap');
-  if(idx>=showN){ document.getElementById('mebody').innerHTML='<tr class="me">'+line(me)+'</tr>'; mw.style.display='block'; }
+  if(out || idx>=showN){ document.getElementById('mebody').innerHTML='<tr class="me">'+line(me)+'</tr>'; mw.style.display='block'; }
   else mw.style.display='none';
   document.getElementById('bplink').href='/breakpoint/?lg=1500&me='+encodeURIComponent(state.p.i)+'&miv='+state.iv.join('.');
   document.getElementById('stk-name').textContent=state.p.n+' '+me.ia+'/'+me.id+'/'+me.ih;
   const sr=document.getElementById('stk-rank');
-  sr.textContent=(ai?'メガ前も ':'両立 ')+me.rank+'位';
-  sr.className=medalCls(me.rank);
+  sr.textContent=(ai?'メガ前も ':'両立 ')+rkTxt(me);
+  sr.className=out? '' : medalCls(me.rank);
   sticky.style.display='flex'; document.body.classList.add('has-sticky');
-  lastShare=state.p.n+' '+me.ia+'/'+me.id+'/'+me.ih+(ai?' メガのスーパー・ハイパー＋メガ前のハイパー ':' スーパー・ハイパー両立 ')+me.rank+'位/'+pool+'通り('+
+  lastShare=state.p.n+' '+me.ia+'/'+me.id+'/'+me.ih+(ai?' メガのスーパー・ハイパー＋メガ前のハイパー ':' スーパー・ハイパー両立 ')+(state.nar? '(全リーグ'+n+'位以内) ' : '')+rkTxt(me)+(out? '' : '/'+(state.nar? rows.length : pool)+'通り')+'('+
     cols.map(([k,nm,,who])=>(ai?who:'')+nm+me[k].rank+'位').join('・')+')(最低個体値'+state.floor+')';
   scheduleFamily();
 }
@@ -2210,6 +2246,9 @@ document.getElementById('statbtn').addEventListener('click',()=>{
   state.evoCol=false; state.statCol=true;
   syncEvoUi(); render();
 });
+// 2役・3役の「平均順｜全リーグ100位以内」(端末には保存しない)
+document.getElementById('narall').addEventListener('click',()=>{ state.nar=false; render(); });
+document.getElementById('nar100').addEventListener('click',()=>{ state.nar=true; render(); });
 document.getElementById('moreBtn').addEventListener('click',()=>{ state.showN+=50; render(); });
 document.getElementById('lessBtn').addEventListener('click',()=>{ state.showN=10; render(); });
 document.getElementById('evorow').addEventListener('click',e=>{
