@@ -1,4 +1,23 @@
 {
- "moves": {},
+ "moves": {
+  "MULTI_ATTACK_BUG": "マルチアタック（むし）",
+  "MULTI_ATTACK_DARK": "マルチアタック（あく）",
+  "MULTI_ATTACK_DRAGON": "マルチアタック（ドラゴン）",
+  "MULTI_ATTACK_ELECTRIC": "マルチアタック（でんき）",
+  "MULTI_ATTACK_FAIRY": "マルチアタック（フェアリー）",
+  "MULTI_ATTACK_FIGHTING": "マルチアタック（かくとう）",
+  "MULTI_ATTACK_FIRE": "マルチアタック（ほのお）",
+  "MULTI_ATTACK_FLYING": "マルチアタック（ひこう）",
+  "MULTI_ATTACK_GHOST": "マルチアタック（ゴースト）",
+  "MULTI_ATTACK_GRASS": "マルチアタック（くさ）",
+  "MULTI_ATTACK_GROUND": "マルチアタック（じめん）",
+  "MULTI_ATTACK_ICE": "マルチアタック（こおり）",
+  "MULTI_ATTACK_NORMAL": "マルチアタック（ノーマル）",
+  "MULTI_ATTACK_POISON": "マルチアタック（どく）",
+  "MULTI_ATTACK_PSYCHIC": "マルチアタック（エスパー）",
+  "MULTI_ATTACK_ROCK": "マルチアタック（いわ）",
+  "MULTI_ATTACK_STEEL": "マルチアタック（はがね）",
+  "MULTI_ATTACK_WATER": "マルチアタック（みず）"
+ },
  "pokemon": {}
 }

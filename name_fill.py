@@ -70,6 +70,31 @@ def slug(kind, key):
     return k if re.fullmatch(r'[a-z]+', k) else None
 
 
+TYPE_JA = {'NORMAL': 'ノーマル', 'FIGHTING': 'かくとう', 'FLYING': 'ひこう', 'POISON': 'どく', 'GROUND': 'じめん',
+           'ROCK': 'いわ', 'BUG': 'むし', 'GHOST': 'ゴースト', 'STEEL': 'はがね', 'FIRE': 'ほのお', 'WATER': 'みず',
+           'GRASS': 'くさ', 'ELECTRIC': 'でんき', 'PSYCHIC': 'エスパー', 'ICE': 'こおり', 'DRAGON': 'ドラゴン',
+           'DARK': 'あく', 'FAIRY': 'フェアリー'}
+
+
+def type_split(key):
+    """タイプごとに分かれる専用わざ（MULTI_ATTACK_FIRE・HIDDEN_POWER_ICE_FAST など）を (元のID, タイプ) に分ける。
+    ゲーム内データはタイプの数だけ別のわざにするが、本編のデータベースには元のわざ1つしか無いので、
+    元のわざの日本語名に「（タイプ）」を付ける（めざめるパワーの表示と同じ形・2026-12-05 マルチアタック）。当てはまらなければ None"""
+    k = key[:-5] if key.endswith('_FAST') else key
+    for t in TYPE_JA:
+        if k.endswith('_' + t) and len(k) > len(t) + 1:
+            return k[:-len(t) - 1], t
+    return None
+
+
+def _lookup(kind, key):
+    try:
+        d = _get(f'https://pokeapi.co/api/v2/{"move" if kind == "move" else "pokemon-species"}/{slug(kind, key)}')
+        return _ja(d.get('names') or [])
+    except Exception:
+        return None
+
+
 def main():
     have = load()
     want = missing()
@@ -77,11 +102,14 @@ def main():
     for kind, key in want:
         if not slug(kind, key):
             miss.append(f'{kind} {key}（フォルム違い・＋わざは補わない）'); continue
-        try:
-            d = _get(f'https://pokeapi.co/api/v2/{"move" if kind == "move" else "pokemon-species"}/{slug(kind, key)}')
-            ja = _ja(d.get('names') or [])
-        except Exception:
-            ja = None
+        ja = _lookup(kind, key)
+        if not ja and kind == 'move' and type_split(key):
+            # タイプ別のわざ: 元のわざの名前で引き直し、「（タイプ）」を付ける。IDはそのまま（_FAST を足し引きしない）
+            base, t = type_split(key)
+            bja = _lookup('move', base)
+            if bja:
+                have['moves'][key] = f'{bja}（{TYPE_JA[t]}）'
+                got.append(f'{key} → {have["moves"][key]}'); continue
         if not ja:
             miss.append(f'{kind} {key}'); continue
         if kind == 'move':
