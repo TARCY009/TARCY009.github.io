@@ -1,40 +1,18 @@
 {
- "time": "2026-12-05 11:46",
+ "time": "2026-12-05 19:20",
  "base": "HEAD",
- "hash": "40cac846727d5674",
+ "hash": "236b9b8b1f4498d3",
  "status": "stop",
- "stop": 2,
- "warn": 1,
+ "stop": 1,
+ "warn": 0,
  "items": [
   {
    "code": "I1",
-   "level": "止める",
-   "msg": "データの形に問題が18件",
-   "detail": [
-    "ジム・レイドわざ MULTI_ATTACK_NORMAL の名前が日本語でない（MULTI_ATTACK_NORMAL）",
-    "ジム・レイドわざ MULTI_ATTACK_FIGHTING の名前が日本語でない（MULTI_ATTACK_FIGHTING）",
-    "ジム・レイドわざ MULTI_ATTACK_FLYING の名前が日本語でない（MULTI_ATTACK_FLYING）",
-    "ジム・レイドわざ MULTI_ATTACK_POISON の名前が日本語でない（MULTI_ATTACK_POISON）",
-    "ジム・レイドわざ MULTI_ATTACK_GROUND の名前が日本語でない（MULTI_ATTACK_GROUND）",
-    "ジム・レイドわざ MULTI_ATTACK_ROCK の名前が日本語でない（MULTI_ATTACK_ROCK）",
-    "ジム・レイドわざ MULTI_ATTACK_BUG の名前が日本語でない（MULTI_ATTACK_BUG）",
-    "ジム・レイドわざ MULTI_ATTACK_GHOST の名前が日本語でない（MULTI_ATTACK_GHOST）",
-    "ジム・レイドわざ MULTI_ATTACK_STEEL の名前が日本語でない（MULTI_ATTACK_STEEL）",
-    "ジム・レイドわざ MULTI_ATTACK_FIRE の名前が日本語でない（MULTI_ATTACK_FIRE）",
-    "ジム・レイドわざ MULTI_ATTACK_WATER の名前が日本語でない（MULTI_ATTACK_WATER）",
-    "ジム・レイドわざ MULTI_ATTACK_GRASS の名前が日本語でない（MULTI_ATTACK_GRASS）",
-    "ジム・レイドわざ MULTI_ATTACK_ELECTRIC の名前が日本語でない（MULTI_ATTACK_ELECTRIC）",
-    "ジム・レイドわざ MULTI_ATTACK_PSYCHIC の名前が日本語でない（MULTI_ATTACK_PSYCHIC）",
-    "ジム・レイドわざ MULTI_ATTACK_ICE の名前が日本語でない（MULTI_ATTACK_ICE）",
-    "ジム・レイドわざ MULTI_ATTACK_DRAGON の名前が日本語でない（MULTI_ATTACK_DRAGON）",
-    "ジム・レイドわざ MULTI_ATTACK_DARK の名前が日本語でない（MULTI_ATTACK_DARK）",
-    "ジム・レイドわざ MULTI_ATTACK_FAIRY の名前が日本語でない（MULTI_ATTACK_FAIRY）"
-   ],
+   "level": "確認済み",
+   "msg": "データの形: 対戦わざ355本・ジムレイドわざ381本・ポケモン1270匹・各ツールのデータ（レイド火力・ジム挑戦・ジム防衛・マックスバトル・個体値チェッカー・環境上位）が最新",
+   "detail": [],
    "more": 0,
-   "fix": [
-    "names",
-    "rebuild"
-   ]
+   "fix": []
   },
   {
    "code": "I2",
@@ -46,18 +24,8 @@
   },
   {
    "code": "I3",
-   "level": "要確認",
-   "msg": "差分のうち確かめるべきもの（1件）",
-   "detail": [
-    "メガオニゴーリ: ジム・レイド側だけで覚えた ['れいとうビーム＋']（対戦側に無い）"
-   ],
-   "more": 0,
-   "fix": []
-  },
-  {
-   "code": "I3",
    "level": "確認済み",
-   "msg": "前の版（HEAD）からの変化 22件",
+   "msg": "前の版（HEAD）からの変化 0件（データに変化なし）",
    "detail": [],
    "more": 0,
    "fix": []
@@ -97,21 +65,9 @@
   {
    "code": "I7",
    "level": "止める",
-   "msg": "答え合わせの不合格 13件（24件中）",
+   "msg": "答え合わせの不合格 1件（18件中）",
    "detail": [
-    "✖ rules-scn: バトルルールのシナリオ検査が不合格",
-    "✖ scn-buff: 実行できませんでした 結果を取り出せませんでした",
-    "✖ scn-cmp: 実行できませんでした 結果を取り出せませんでした",
-    "✖ scn-order: 実行できませんでした 結果を取り出せませんでした",
-    "✖ scn-party: 実行できませんでした 結果を取り出せませんでした",
-    "✖ scn-spswap: 実行できませんでした 結果を取り出せませんでした",
-    "✖ scn-swapko: 実行できませんでした 結果を取り出せませんでした",
-    "✖ rules-random: バトルルールのランダム検査が不合格",
-    "✖ 実行できませんでした: 結果を取り出せませんでした",
-    "✖ mock-fx: 模擬戦の通しテストが不合格",
-    "✖ mock-sp: 模擬戦のSPアタックの通し検査が不合格",
-    "✖ mock-skip: 模擬戦の⏩決断まで・⏸の通し検査が不合格",
-    "✖ rocket-rank: .claude/checks/rocket-check.html が最後まで動きませんでした"
+    "✖ mock-fx: 模擬戦の通しテストが不合格"
    ],
    "more": 0,
    "fix": [
@@ -127,47 +83,18 @@
    "fix": []
   }
  ],
- "diff": [
-  "ジムレイドわざ れいとうビーム＋ を追加",
-  "ジムレイドわざ MULTI_ATTACK_BUG を追加",
-  "ジムレイドわざ MULTI_ATTACK_DARK を追加",
-  "ジムレイドわざ MULTI_ATTACK_DRAGON を追加",
-  "ジムレイドわざ MULTI_ATTACK_ELECTRIC を追加",
-  "ジムレイドわざ MULTI_ATTACK_FAIRY を追加",
-  "ジムレイドわざ MULTI_ATTACK_FIGHTING を追加",
-  "ジムレイドわざ MULTI_ATTACK_FIRE を追加",
-  "ジムレイドわざ MULTI_ATTACK_FLYING を追加",
-  "ジムレイドわざ MULTI_ATTACK_GHOST を追加",
-  "ジムレイドわざ MULTI_ATTACK_GRASS を追加",
-  "ジムレイドわざ MULTI_ATTACK_GROUND を追加",
-  "ジムレイドわざ MULTI_ATTACK_ICE を追加",
-  "ジムレイドわざ MULTI_ATTACK_NORMAL を追加",
-  "ジムレイドわざ MULTI_ATTACK_POISON を追加",
-  "ジムレイドわざ MULTI_ATTACK_PSYCHIC を追加",
-  "ジムレイドわざ MULTI_ATTACK_ROCK を追加",
-  "ジムレイドわざ MULTI_ATTACK_STEEL を追加",
-  "ジムレイドわざ MULTI_ATTACK_WATER を追加",
-  "ジムレイドのポケモン タイプ：ヌル を追加",
-  "ジムレイドのポケモン シルヴァディ を追加",
-  "メガオニゴーリ が覚えた（ジム・レイド）: れいとうビーム＋"
- ],
+ "diff": [],
  "times": {
   "I1": 0.0,
   "I2": 0.3,
   "I3": 0.0,
   "I4": 0.2,
-  "I5": 2.9,
-  "I6": 15.2,
-  "I7": 33.7,
+  "I5": 5.1,
+  "I6": 17.7,
+  "I7": 104.4,
   "I8": 0.2
  },
  "fixed": [
-  {
-   "fix": "names",
-   "ok": false,
-   "msg": "日本語名の抜けを補えなかった（move MULTI_ATTACK_BUG、move MULTI_ATTACK_DARK、move MULTI_ATTACK_DRAGON、move MULTI_ATTACK_ELECTRIC、move MULTI_ATTACK_FAIRY）",
-   "round": 1
-  },
   {
    "fix": "rebuild",
    "ok": true,

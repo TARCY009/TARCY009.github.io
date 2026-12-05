@@ -1,26 +1,5 @@
-### 🔍 データの自動点検（2026-12-05 11:46）: 止める 2件（公開していません）
+### 🔍 データの自動点検（2026-12-05 19:20）: 止める 1件（公開していません）
 
 - 🛠 自動で直した: 全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）
-- ✖ 自動で直せなかった: 日本語名の抜けを補えなかった（move MULTI_ATTACK_BUG、move MULTI_ATTACK_DARK、move MULTI_ATTACK_DRAGON、move MULTI_ATTACK_ELECTRIC、move MULTI_ATTACK_FAIRY）
-- ⛔ データの形に問題が18件
-  - ジム・レイドわざ MULTI_ATTACK_NORMAL の名前が日本語でない（MULTI_ATTACK_NORMAL）
-  - ジム・レイドわざ MULTI_ATTACK_FIGHTING の名前が日本語でない（MULTI_ATTACK_FIGHTING）
-  - ジム・レイドわざ MULTI_ATTACK_FLYING の名前が日本語でない（MULTI_ATTACK_FLYING）
-  - ジム・レイドわざ MULTI_ATTACK_POISON の名前が日本語でない（MULTI_ATTACK_POISON）
-  - ジム・レイドわざ MULTI_ATTACK_GROUND の名前が日本語でない（MULTI_ATTACK_GROUND）
-  - ジム・レイドわざ MULTI_ATTACK_ROCK の名前が日本語でない（MULTI_ATTACK_ROCK）
-  - ジム・レイドわざ MULTI_ATTACK_BUG の名前が日本語でない（MULTI_ATTACK_BUG）
-  - ジム・レイドわざ MULTI_ATTACK_GHOST の名前が日本語でない（MULTI_ATTACK_GHOST）
-  - …ほか10件
-- ⚠️ 差分のうち確かめるべきもの（1件）
-  - メガオニゴーリ: ジム・レイド側だけで覚えた ['れいとうビーム＋']（対戦側に無い）
-- ⛔ 答え合わせの不合格 13件（24件中）
-  - ✖ rules-scn: バトルルールのシナリオ検査が不合格
-  - ✖ scn-buff: 実行できませんでした 結果を取り出せませんでした
-  - ✖ scn-cmp: 実行できませんでした 結果を取り出せませんでした
-  - ✖ scn-order: 実行できませんでした 結果を取り出せませんでした
-  - ✖ scn-party: 実行できませんでした 結果を取り出せませんでした
-  - ✖ scn-spswap: 実行できませんでした 結果を取り出せませんでした
-  - ✖ scn-swapko: 実行できませんでした 結果を取り出せませんでした
-  - ✖ rules-random: バトルルールのランダム検査が不合格
-  - …ほか5件
+- ⛔ 答え合わせの不合格 1件（18件中）
+  - ✖ mock-fx: 模擬戦の通しテストが不合格
