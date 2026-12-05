@@ -50,6 +50,21 @@ f.onload = () => setTimeout(() => {
     const bt = W.bothRows(P('lucario_mega'), false), ba = W.bothRows(P('lucario_mega'), true);
     ok('メガルカリオ 両立の1位', `${bt[0].ia}/${bt[0].id}/${bt[0].ih} ${bt[0].g.rank}位・${bt[0].u.rank}位`, '0/14/13 1位・28位');
     ok('メガルカリオ メガのSL・HL＋メガ前のHLの1位', `${ba[0].ia}/${ba[0].id}/${ba[0].ih} ${ba[0].g.rank}・${ba[0].u.rank}・${ba[0].bu.rank} ${(ba[0].sc*100).toFixed(3)}`, '0/12/15 2・47・2 99.714');
+    // 2役・3役の「全リーグ100位以内」（2026-12-05タダシさん指示）。答えはページの外で、平均順の全件から
+    // 「どのリーグも◯位以内」を抜き出して数え直した値（メガ全部・前提6通り＝1,500通りで画面と一致を確認済み）
+    E('state.cap=50; state.floor=0; state.nar=true');
+    const sm = W.narrowRows(W.bothRows(P('staraptor_mega'), false)), smr = sm.rows;
+    ok('メガムクホーク 2役・全リーグ100位以内', `${sm.n}位以内 ${smr.length}通り 1位${smr[0].ia}/${smr[0].id}/${smr[0].ih} 最後${smr[smr.length-1].rank}位${smr[smr.length-1].ia}/${smr[smr.length-1].id}/${smr[smr.length-1].ih}`, '100位以内 6通り 1位0/15/9 最後6位0/8/15');
+    ok('メガムクホーク 0/12/15（スーパー1位・ハイパー296位）は入らない', W.findRank(smr, [0, 12, 15]), -1);
+    const gy = W.narrowRows(W.bothRows(P('gyarados_mega'), true));
+    ok('メガギャラドス 3役は100位以内が0件なので200位以内へ広げる', `${gy.n}位以内 ${gy.rows.length}通り 1位${gy.rows[0].ia}/${gy.rows[0].id}/${gy.rows[0].ih}`, '200位以内 3通り 1位0/13/5');
+    const full = W.bothRows(P('staraptor_mega'), false);
+    ok('しぼっても平均順の一覧（キャッシュ）は変わらない', `${full.length}通り 7位${full[6].ia}/${full[6].id}/${full[6].ih} 順位${full[6].rank}`, '4096通り 7位0/12/15 順位7');
+    // 切り替えが見えないふつうのリーグへ移ったら平均順へ戻す（札だけ「圏外」と出て意味が読めなくなっていた）
+    W.selectPoke(P('staraptor_mega')); E('state.both="gu"; state.nar=true; syncLgAct(); render()');
+    W.document.querySelector('#lgtabs .lgc[data-lg="ul"]').click();
+    ok('ふつうのリーグへ移ると平均順に戻る', `${E('state.nar')} ${W.document.getElementById('lgr-gu').textContent.trim() !== '圏外'}`, 'false true');
+    E('state.nar=false');
   } catch (e) {
     res.push(['実行エラー', false, String(e), '']);
   }

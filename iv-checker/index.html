@@ -1318,6 +1318,7 @@ function render(){
   // メガ1つだけのときは両立を横いっぱいに
   document.getElementById('lgboth').style.gridColumn= ai? '' : '1/-1';
   if((!mega && state.both) || (state.both==='ga' && !ai)){ state.both=false; syncLgAct(); }
+  if(!state.both) state.nar=false;   // 切り替えが見えないあいだは平均順(札だけ「圏外」と出て意味が読めなくなるため)
   if(mega){
     const put=(mode)=>{
       const full=bothRows(state.p, mode==='ga'), fIdx=belowFloor? -1 : findRank(full, state.iv);
@@ -1371,6 +1372,7 @@ function render(){
       : state.p.lf && !isMegaP(state.p) ? 'この個体はリーグCP制限に収まりません(PL'+state.p.lf+'未満の個体は存在しません)'
       : 'この個体はリーグCP制限を満たせません')+'</span>';
     document.getElementById('top10').innerHTML='';
+    setTopLabel(10, {lc:'リトルカップ',gl:'スーパーリーグ',ul:'ハイパーリーグ',ml:'マスターリーグ'}[state.league]);   // 前のポケモン名を残さない
     document.getElementById('mewrap').style.display='none';
     document.getElementById('morerow').style.display='none';
     document.getElementById('lvnote').textContent='';
@@ -1478,6 +1480,7 @@ function renderBoth(B, belowFloor, pool, ai){
   if(fIdx<0 || !rows.length){
     if(stEl) stEl.innerHTML='<span class="lgterr">'+(belowFloor? '入力個体値がこの入手方法の最低値('+state.floor+')未満です' : 'この個体はリーグCP制限を満たせません')+'</span>';
     document.getElementById('top10').innerHTML='';
+    setTopLabel(10, (ai? '3役' : '2役')+(state.nar? '・全リーグ'+n+'位以内' : ''));
     document.getElementById('mewrap').style.display='none';
     document.getElementById('morerow').style.display='none';
     sticky.style.display='none'; document.body.classList.remove('has-sticky');

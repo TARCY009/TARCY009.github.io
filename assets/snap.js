@@ -73,6 +73,12 @@
     var nm = txt('#lgtitle .lgtname') || txt('#lgtitle > span:first-child');
     var act = document.querySelector('#lgcard .lgc.act');
     var lg = { lc: 'リトルカップ', gl: 'スーパーリーグ', ul: 'ハイパーリーグ', ml: 'マスターリーグ', gu: 'スーパー＋ハイパー両立', ga: 'メガ スーパー＋ハイパー＋メガ前 ハイパー' }[act && act.getAttribute('data-lg')] || '';
+    // 2役・3役を「全リーグ100位以内」にしぼっているときは、広げた幅(200位以内など)ごと書く(2026-12-05・平均順の画像と見分けるため)
+    var nm2 = document.getElementById('narmode'), nar = document.getElementById('nar100');
+    if (lg && nm2 && nm2.style.display !== 'none' && nar && nar.classList.contains('act')) {
+      var nw = (txt('#toplabel .tpl').match(/全リーグ\d+位以内/) || [''])[0];
+      if (nw) lg += '・' + nw;
+    }
     var srt = document.querySelector('.srt.act[data-s="atk"]') ? '攻撃優先順' : '個体値順';
     // 計算の前提のうち既定(野生・PL上限50)から変えたものを、条件の行の右にピルで出す(2026-11-29タダシさん指示「交換の順位を保存したら設定が画像に出ない」)
     var pills = [], src = document.querySelector('.src.act'), cap = document.querySelector('.cap.act');
