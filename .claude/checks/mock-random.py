@@ -294,6 +294,8 @@ def make_handler(cfg):
 
 def find_browser():
     c = sorted(glob.glob(os.path.expanduser('~/Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')))
+    c = c or sorted(glob.glob(os.path.expanduser('~/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell'))
+                    + glob.glob(os.path.expanduser('~/.cache/ms-playwright/chromium_headless_shell-*/*/headless_shell')))   # GitHub の実行環境（Linux）
     return c[-1] if c else None
 
 
@@ -304,7 +306,7 @@ def run_one(cfg, url_q, budget):
     url = f'http://127.0.0.1:{port}/{cfg["page"]}/?{url_q}'
     prof = tempfile.mkdtemp(prefix='gonavi-insp-')
     try:
-        r = subprocess.run([find_browser(), '--disable-gpu', '--no-first-run', f'--user-data-dir={prof}', '--window-size=390,844',
+        r = subprocess.run([find_browser(), '--disable-gpu', '--no-sandbox', '--no-first-run', f'--user-data-dir={prof}', '--window-size=390,844',
                             f'--virtual-time-budget={budget}', '--dump-dom', url], capture_output=True, text=True, timeout=1800)
     finally:
         shutil.rmtree(prof, ignore_errors=True); httpd.shutdown()

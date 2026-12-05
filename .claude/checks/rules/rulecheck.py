@@ -101,7 +101,7 @@ def run_scenario(scn, budget_ms=30000, timeout=180):
         return {'err': '画面なし専用のブラウザが見つかりません'}
     prof = tempfile.mkdtemp(prefix='gonavi-rule-')
     try:
-        r = subprocess.run([chrome, '--disable-gpu', '--no-first-run', f'--user-data-dir={prof}',
+        r = subprocess.run([chrome, '--disable-gpu', '--no-sandbox', '--no-first-run', f'--user-data-dir={prof}',
                             f'--virtual-time-budget={budget_ms}', '--dump-dom', url],
                            capture_output=True, text=True, timeout=timeout)
     finally:

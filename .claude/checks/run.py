@@ -20,6 +20,7 @@ mega-plus-data: .claude/checks/mega-plus-data.py（メガの＋わざ・未実�
 mock-skip:   .claude/checks/mock-skip.py --quick（模擬戦を⏸→⏩決断まで／演出中に⏩ で決着まで進め、決着パネル・決着の演出・威力調整・演出の列の空回りが崩れないか。全部見るときは引数なしで4本×3戦）
 data-repair-a/b: .claude/checks/data-repair-selftest.py A／B（自動修理が、わざと壊したデータを直せるか・直せない壊し方では止めたままにするか）
 data-selftest: .claude/checks/data-inspect-selftest.py（データ更新の自動点検 data_inspect.py が、わざと壊したデータを見逃さないか・壊していないデータで止めないか）
+browser-launch: ブラウザを起動する検査が GitHub の実行環境（Linux）でも動く書き方か（--no-sandbox・~/.cache の置き場所）
 mega-cap:    .claude/checks/megacap-check.html（メガ・ゲンシのCP自動調整＝PLの下がり方・4ツールのそろい・マスターのPL51まで・ロケット団は不変・枠の表示の27項目）
 いずれも画面なしのブラウザで開き、すべて ✅ かを確かめる。
 答え（期待値・基準ファイル）を変えるときは、必ずタダシさんに確認してから。
@@ -137,8 +138,40 @@ def sub_check(rel, args, label, timeout=600):
     return fn
 
 
+LAUNCH_FILES = ['.claude/checks/*.py', '.claude/checks/rules/*.py', 'data_inspect.py', 'pokepage/collect/*.py']
+
+
+def launch_problems(name, text):
+    """画面なしブラウザの起動の抜け（2026-12-05: GitHub の実行環境＝Linux で、模擬戦・バトルルールの検査が12/3から毎回
+    「結果を取り出せませんでした」で落ち、毎朝の公開を止めていた）。Linux では --no-sandbox が無いとブラウザが起動せず、
+    Mac の置き場所（~/Library/Caches）しか探さないとブラウザが見つからない。手元（Mac）ではどちらも起きないので見落とす"""
+    out = []
+    n_dump = text.count("'--dump-dom'")
+    if n_dump and text.count("'--no-sandbox'") < n_dump:
+        out.append(f'{name}: 起動の指定に --no-sandbox が無い呼び出しがある（--dump-dom {n_dump}か所・--no-sandbox {text.count(chr(39) + "--no-sandbox" + chr(39))}か所）')
+    if '~/Library/Caches/ms-playwright' in text and '~/.cache/ms-playwright' not in text:
+        out.append(f'{name}: ブラウザを Mac の置き場所でしか探していない（Linux の ~/.cache/ms-playwright も探す）')
+    return out
+
+
+def check_browser_launch(port):
+    """ブラウザを起動する検査が GitHub の実行環境（Linux）でも動く書き方か。わざと壊した文で検査自体も確かめる"""
+    bad = launch_problems('（自己点検）', "subprocess.run([c, '--disable-gpu', '--dump" + "-dom', u]) '~/Library/Caches/ms-play" + "wright'")
+    if len(bad) != 2:
+        return False, '検査そのものが壊れた書き方を見つけられない（自己点検が不合格）'
+    probs, n = [], 0
+    for pat in LAUNCH_FILES:
+        for f in sorted(ROOT.glob(pat)):
+            n += 1
+            probs += launch_problems(str(f.relative_to(ROOT)), f.read_text(encoding='utf-8', errors='ignore'))
+    if probs:
+        return False, '\n'.join(probs)
+    return True, f'ブラウザを起動する{n}ファイルが Linux でも動く書き方'
+
+
 CHECKS = {
     'gbl-engine': check_gbl_engine,
+    'browser-launch': check_browser_launch,
     # バトルルールの検査(2026-09-22): シナリオ6本＝期待値との突き合わせ／ランダム＝種固定で600戦回して違反0
     'rules-scn': sub_check('.claude/checks/rules/scncheck.py', [], 'バトルルールのシナリオ検査'),
     'rules-random': sub_check('.claude/checks/rules/randcheck.py', ['--n', '600', '--seed', '1', '--ms', '60000'], 'バトルルールのランダム検査'),

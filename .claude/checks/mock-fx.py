@@ -142,12 +142,14 @@ def main():
 
     c = sorted(glob.glob(os.path.expanduser(
         '~/Library/Caches/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell')))
+    c = c or sorted(glob.glob(os.path.expanduser('~/.cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell'))
+                    + glob.glob(os.path.expanduser('~/.cache/ms-playwright/chromium_headless_shell-*/*/headless_shell')))   # GitHub の実行環境（Linux）
     chrome = c[-1]
     prof = tempfile.mkdtemp(prefix='gonavi-mock-')
     try:
         # じぶんの3匹は localStorage 頼みなので、起動直後に書いてから開き直す小細工をする
         boot = ROOT / 'scratchpad' / '_mockboot.html'
-        r = subprocess.run([chrome, '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+        r = subprocess.run([chrome, '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
                             f'--user-data-dir={prof}', '--virtual-time-budget=70000',
                             '--dump-dom', url], capture_output=True, text=True, timeout=180)
         dom = r.stdout

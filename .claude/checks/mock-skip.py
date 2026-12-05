@@ -166,7 +166,7 @@ def run_one(cfg, urlq, budget):
     url = f'http://127.0.0.1:{port}/{cfg["page"]}/?{urlq}'
     prof = tempfile.mkdtemp(prefix='gonavi-skip-')
     try:
-        r = subprocess.run([find_browser(), '--disable-gpu', '--no-first-run', f'--user-data-dir={prof}',
+        r = subprocess.run([find_browser(), '--disable-gpu', '--no-sandbox', '--no-first-run', f'--user-data-dir={prof}',
                             f'--virtual-time-budget={budget}', '--dump-dom', url], capture_output=True, text=True, timeout=1500)
     finally:
         shutil.rmtree(prof, ignore_errors=True); httpd.shutdown()
