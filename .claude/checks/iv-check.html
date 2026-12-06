@@ -63,10 +63,11 @@ f.onload = () => setTimeout(() => {
     ok('メガムクホーク 3役・100位以内', ms3(W.narrowRows(W.bothRows(P('staraptor_mega'), true))), '100位以内 6通り 1位0/15/9 (57/2/89) 99.483');
     const full = W.bothRows(P('staraptor_mega'), false);
     ok('しぼっても平均順の一覧（キャッシュ）は変わらない', `${full.length}通り 7位${full[6].ia}/${full[6].id}/${full[6].ih} 順位${full[6].rank}`, '4096通り 7位0/12/15 順位7');
-    // 切り替えが見えないふつうのリーグへ移ったら平均順へ戻す（札だけ「圏外」と出て意味が読めなくなっていた）
-    W.selectPoke(P('staraptor_mega')); E('state.both="gu"; state.nar=true; syncLgAct(); render()');
+    // 既定は100位以内（2026-12-06タダシさん指示）。SCP比順にしてもふつうのリーグへ移ったら既定へ戻す
+    //（切り替えが隠れたまま並びが変わって見える札を残さない）
+    W.selectPoke(P('staraptor_mega')); E('state.both="gu"; state.nar=false; syncLgAct(); render()');
     W.document.querySelector('#lgtabs .lgc[data-lg="ul"]').click();
-    ok('ふつうのリーグへ移ると平均順に戻る', `${E('state.nar')} ${W.document.getElementById('lgr-gu').textContent.trim() !== '圏外'}`, 'false true');
+    ok('ふつうのリーグへ移ると既定（100位以内）に戻る', `${E('state.nar')} ${W.document.getElementById('lgr-gu').textContent.trim()}`, 'true 圏外');
     E('state.nar=false');
   } catch (e) {
     res.push(['実行エラー', false, String(e), '']);
