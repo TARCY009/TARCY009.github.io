@@ -962,7 +962,7 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
       <!-- メガの2役・3役だけ(2026-12-05タダシさん指示): 平均のまま｜どのリーグでも100位以内の個体だけ(並びは同じ平均) -->
       <div class="tblmode" id="narmode" style="display:none">
         <button id="narall" class="evb act" title="すべての個体を、各リーグで1位の個体のSCPを100%としたときの割合の平均が高い順に並べます">平均順</button>
-        <button id="nar100" class="evb end" title="どのリーグでも100位以内の個体だけを残し、同じ平均の高い順に並べます。該当する個体が無いときは200位以内、300位以内…と自動で広げます">全リーグ100位以内</button>
+        <button id="nar100" class="evb end" title="2役＝どのリーグでも100位以内の個体だけを、同じ平均の高い順に並べます。3役＝メガのスーパー・ハイパーとも100位以内の個体だけを、メガのスーパー・ハイパーの平均の高い順に並べます（メガ前のハイパーは条件なし）。該当する個体が無いときは200位以内、300位以内…と自動で広げます">100位以内</button>
       </div>
     </div>
     <div class="iv-hint" id="narnote" style="display:none;margin:0 0 8px"></div>
@@ -1060,7 +1060,7 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
   <ul>
     <li><b>平均</b> ＝ スーパー・ハイパーそれぞれで1位の個体のSCPを100%としたときの割合の平均。この値が高い順に並べます</li>
     <li>表の<b>スーパー</b>・<b>ハイパー</b>の列は、それぞれのリーグでの順位です</li>
-    <li>平均で並べると、片方のリーグが1位なら、もう片方が数百位の個体も上に来ます。一覧の右上で<b>全リーグ100位以内</b>に切り替えると、どのリーグでも100位以内の個体だけを同じ平均の順に並べます（該当する個体が無いポケモンは、200位以内・300位以内…と自動で広げます）。この中に入らない個体は「圏外」と出ます</li>
+    <li>平均で並べると、片方のリーグが1位なら、もう片方が数百位の個体も上に来ます。一覧の右上で<b>100位以内</b>に切り替えると、2役はどのリーグでも100位以内の個体だけを同じ平均の順に並べます。3役は<b>メガのスーパー・ハイパーとも100位以内</b>の個体だけを、<b>メガのスーパー・ハイパーの平均</b>の順に並べます（メガ前のハイパーは条件にしません。スーパーマックスまで上げるには大量のメガエナジーが要るので、メガで高順位の個体を優先します。同じ値ならメガ前のハイパーも含めた3つの平均の順）。該当する個体が無いポケモンは、200位以内・300位以内…と自動で広げます。この中に入らない個体は「圏外」と出ます</li>
     <li><b>メガ スーパー＋ハイパー ＋メガ前 ハイパー</b> ＝ メガのスーパー・ハイパーに、メガシンカ前の姿のハイパーを加えた3つの平均で並べます。メガシンカ前の姿をハイパーの上限まで強化しておけば、メガシンカしたときはCPが自動で下がるので、1匹でこの3つに出せます（その個体はメガシンカ前のスーパーには入らないので数えません）。メガシンカ前の姿の最大CPがハイパーに300以上届かないポケモンには出しません</li>
   </ul>
   <h4>リトルカップ（CP500）</h4>
@@ -1226,17 +1226,23 @@ function bothRows(p, aio){
   return bothCache[key]=rows;
 }
 
-// 2役・3役の「全リーグ100位以内」(2026-12-05タダシさん指示): どのリーグでも100位以内の個体だけ残し、並び(平均)はそのまま。
-// 1件も無ければ200位以内、300位以内…と100ずつ広げる(メガギャラドスの3役など)。順位は残った中で振り直す(同じ平均は同順位)。
+// 2役・3役の「100位以内」(2026-12-05タダシさん指示・12-06に3役を変更)。
+// 条件はメガのスーパー・ハイパーだけ(どちらも100位以内)。メガ前のハイパーには条件を付けない
+//  (スーパーマックスにはエナジーを大量に使うので、メガで高順位の個体を最優先にする・12-06タダシさん指示)。
+// 並びはメガのスーパー・ハイパーの平均(ms)の高い順 → 同じなら3つの平均(sc)。2役では ms＝sc なので並びはこれまでどおり。
+// 1件も無ければ200位以内、300位以内…と100ずつ広げる。順位は残った中で振り直す(ms・scが両方同じなら同順位)。
 // bothRows のキャッシュは書き換えない(写しに順位を付ける)
 const NAR_STEP=100;
 function narrowRows(rows){
   if(!state.nar || !rows.length) return {rows, n:0};
-  const worst=r=>Math.max(r.g.rank, r.u.rank, r.bg? r.bg.rank : 0, r.bu? r.bu.rank : 0);
+  const worst=r=>Math.max(r.g.rank, r.u.rank);
   let n=NAR_STEP, f=[];
   while(!(f=rows.filter(r=>worst(r)<=n)).length) n+=NAR_STEP;
+  let tg=0, tu=0; rows.forEach(r=>{ if(r.g.sp>tg) tg=r.g.sp; if(r.u.sp>tu) tu=r.u.sp; });
+  f=f.map(r=>Object.assign({}, r, {ms:(Math.pow(r.g.sp/tg,2/3)+Math.pow(r.u.sp/tu,2/3))/2}));
+  f.sort((a,b)=> (spEq(a.ms,b.ms)? 0 : b.ms-a.ms) || (spEq(a.sc,b.sc)? 0 : b.sc-a.sc));
   let prev=null, prevRank=0;
-  f=f.map((r,i)=>{ const o=Object.assign({}, r); if(prev && spEq(prev.sc,o.sc)) o.rank=prevRank; else { o.rank=i+1; prev=o; prevRank=o.rank; } return o; });
+  f.forEach((o,i)=>{ if(prev && spEq(prev.ms,o.ms) && spEq(prev.sc,o.sc)) o.rank=prevRank; else { o.rank=i+1; prev=o; prevRank=o.rank; } });
   return {rows:f, n};
 }
 
@@ -1460,8 +1466,10 @@ function renderBoth(B, belowFloor, pool, ai){
   const nn=document.getElementById('narnote');
   nn.style.display= state.nar? '' : 'none';
   nn.innerHTML= !state.nar? '' : n>NAR_STEP
-    ? '全リーグ100位以内の個体が無いため、<b>全リーグ'+n+'位以内</b>の'+rows.length+'通りを平均順に並べています'
-    : 'どのリーグでも100位以内の'+rows.length+'通りを平均順に並べています';
+    ? (ai? 'メガのスーパー・ハイパーとも100位以内の個体が無いため、<b>メガ'+n+'位以内</b>の'+rows.length+'通りを、メガのスーパー・ハイパーの平均順に並べています（メガ前のハイパーは条件なし）'
+         : '全リーグ100位以内の個体が無いため、<b>全リーグ'+n+'位以内</b>の'+rows.length+'通りを平均順に並べています')
+    : (ai? 'メガのスーパー・ハイパーとも100位以内の'+rows.length+'通りを、メガのスーパー・ハイパーの平均順に並べています（メガ前のハイパーは条件なし）'
+         : 'どのリーグでも100位以内の'+rows.length+'通りを平均順に並べています');
   const cls=ai? 'aio' : 'both';
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add(cls); });
   const bn=ai? ai.b.n : '';
@@ -1473,6 +1481,10 @@ function renderBoth(B, belowFloor, pool, ai){
       ? '<th title="'+(who==='メガ'? state.p.n : bn)+'の'+nm+'リーグ（'+cpt+'）での順位です"><small>'+who+'</small>'+nm+'</th>'
       : '<th title="'+nm+'リーグ（'+cpt+'）での順位です">'+nm+'</th>').join('')+
     '<th title="'+(ai? '各列のリーグで' : 'スーパー・ハイパーそれぞれで')+'1位の個体のSCPを100%としたときの割合の平均です。この値が高い順に並べます">平均</th>';
+  const megaAvg= ai && state.nar;
+  const tgF=full.reduce((m,x)=>Math.max(m,x.g.sp),0), tuF=full.reduce((m,x)=>Math.max(m,x.u.sp),0);
+  const msOf=r=>(Math.pow(r.g.sp/tgF,2/3)+Math.pow(r.u.sp/tuF,2/3))/2;   // 圏外の行(しぼる前の行)にも同じ物差しで出す   // 3役の100位以内はメガのスーパー・ハイパーの平均で並べるので、その値を出す
+  if(megaAvg) document.getElementById('thd').lastElementChild.outerHTML='<th title="メガのスーパー・ハイパーそれぞれで1位の個体のSCPを100%としたときの割合の平均です。この値が高い順に並べます（同じならメガ前のハイパーも含めた3つの平均の順）">メガ平均</th>';
   const listKey=[state.p.i,ai?'ga':'gu',state.cap,state.floor,state.nar?1:0].join('|');
   if(listKey!==state.listKey){ state.listKey=listKey; state.showN=10; }
   const stEl=document.getElementById('lgtstats');
@@ -1480,7 +1492,7 @@ function renderBoth(B, belowFloor, pool, ai){
   if(fIdx<0 || !rows.length){
     if(stEl) stEl.innerHTML='<span class="lgterr">'+(belowFloor? '入力個体値がこの入手方法の最低値('+state.floor+')未満です' : 'この個体はリーグCP制限を満たせません')+'</span>';
     document.getElementById('top10').innerHTML='';
-    setTopLabel(10, (ai? '3役' : '2役')+(state.nar? '・全リーグ'+n+'位以内' : ''));
+    setTopLabel(10, (ai? '3役' : '2役')+(state.nar? (ai? '・メガ' : '・全リーグ')+n+'位以内' : ''));
     document.getElementById('mewrap').style.display='none';
     document.getElementById('morerow').style.display='none';
     sticky.style.display='none'; document.body.classList.remove('has-sticky');
@@ -1491,10 +1503,10 @@ function renderBoth(B, belowFloor, pool, ai){
   const rkTxt=r=>(out && r===me)? '圏外' : r.rank+'位';
   if(stEl) stEl.innerHTML='<span class="lgts"><i>スーパーCP</i><b>'+me.g.cp+'</b></span><span class="lgts"><i>ハイパーCP</i><b>'+me.u.cp+'</b></span>';
   const pc=x=>(Math.floor(x*10000)/100).toFixed(2)+'%';   // 表示は切り捨て(並びと同順位の判定には使わない)
-  const line=r=>'<td><span class="rkc">'+rkTxt(r)+'</span></td><td>'+r.ia+'/'+r.id+'/'+r.ih+'</td>'+cols.map(([k])=>'<td>'+r[k].rank+'位</td>').join('')+'<td>'+pc(r.sc)+'</td>';
+  const line=r=>'<td><span class="rkc">'+rkTxt(r)+'</span></td><td>'+r.ia+'/'+r.id+'/'+r.ih+'</td>'+cols.map(([k])=>'<td>'+r[k].rank+'位</td>').join('')+'<td>'+pc(megaAvg? msOf(r) : r.sc)+'</td>';
   const showN=Math.min(state.showN, rows.length);
   document.getElementById('top10').innerHTML=rows.slice(0,showN).map((r,i)=>'<tr'+(i===idx?' class="me"':'')+'>'+line(r)+'</tr>').join('');
-  setTopLabel(showN, (ai? '3役' : '2役')+(state.nar? '・全リーグ'+n+'位以内' : ''));
+  setTopLabel(showN, (ai? '3役' : '2役')+(state.nar? (ai? '・メガ' : '・全リーグ')+n+'位以内' : ''));
   const rest=rows.length-showN;
   document.getElementById('morerow').style.display='flex';
   const mb=document.getElementById('moreBtn'), lb=document.getElementById('lessBtn');

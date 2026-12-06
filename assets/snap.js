@@ -76,7 +76,7 @@
     // 2役・3役を「全リーグ100位以内」にしぼっているときは、広げた幅(200位以内など)ごと書く(2026-12-05・平均順の画像と見分けるため)
     var nm2 = document.getElementById('narmode'), nar = document.getElementById('nar100');
     if (lg && nm2 && nm2.style.display !== 'none' && nar && nar.classList.contains('act')) {
-      var nw = (txt('#toplabel .tpl').match(/全リーグ\d+位以内/) || [''])[0];
+      var nw = (txt('#toplabel .tpl').match(/(全リーグ|メガ)\d+位以内/) || [''])[0];
       if (nw) lg += '・' + nw;
     }
     var srt = document.querySelector('.srt.act[data-s="atk"]') ? '攻撃優先順' : '個体値順';
