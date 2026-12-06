@@ -1476,8 +1476,9 @@ function renderBoth(B, belowFloor, pool, ai){
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add(cls); });
   const bn=ai? ai.b.n : '';
   // オールインワンの列: メガのスーパー・ハイパー＋(数えるリーグだけ)メガ前のスーパー・ハイパー
-  const cols=[['g','スーパー','CP1500以下'],['u','ハイパー','CP2500以下']].map(c=>[...c,'メガ'])
-    .concat(ai? ai.lgs.map(lg=>lg==='gl'?['bg','スーパー','CP1500以下','メガ前']:['bu','ハイパー','CP2500以下','メガ前']) : []);
+  // 3役はメガ前の列を左に置く(2026-12-06タダシさん指示: メガ前→メガ スーパー→メガ ハイパーの順)
+  const cols=(ai? ai.lgs.map(lg=>lg==='gl'?['bg','スーパー','CP1500以下','メガ前']:['bu','ハイパー','CP2500以下','メガ前']) : [])
+    .concat([['g','スーパー','CP1500以下'],['u','ハイパー','CP2500以下']].map(c=>[...c,'メガ']));
   document.getElementById('thd').innerHTML='<th>順位</th><th title="攻撃／防御／HPの個体値の組み合わせです">個体値</th>'+
     cols.map(([,nm,cpt,who])=> ai
       ? '<th title="'+(who==='メガ'? state.p.n : bn)+'の'+nm+'リーグ（'+cpt+'）での順位です"><small>'+who+'</small>'+nm+'</th>'
