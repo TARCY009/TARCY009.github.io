@@ -698,6 +698,8 @@ table.aio th:nth-child(n+3):nth-child(-n+6),table.aio td:nth-child(n+3):nth-chil
 table.aio th:nth-child(7),table.aio td:nth-child(7){width:16%;padding-right:7px}
 table.aio th{line-height:1.25}
 table.aio th small{display:block;font-size:.85em;opacity:.85}
+/* SCP比の見出しの2段目「1位＝100%」(2026-12-06タダシさん指示・旧「平均」は意味が分からないため) */
+table th small.pct{display:block;font-size:.72em;font-weight:600;opacity:.8;white-space:nowrap}
 @media(max-width:560px){table.aio{font-size:.7rem} table.aio th{font-size:.55rem} table.aio th,table.aio td{padding-left:1px;padding-right:1px} table.aio td:first-child,table.aio th:first-child{padding-left:5px} table.aio td:last-child,table.aio th:last-child{padding-right:4px}}
 table.evo th:nth-child(1),table.evo td:nth-child(1){width:16%}
 table.evo th:nth-child(2),table.evo td:nth-child(2){width:21%}
@@ -961,7 +963,7 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
       </div>
       <!-- メガの2役・3役だけ(2026-12-05タダシさん指示): 平均のまま｜どのリーグでも100位以内の個体だけ(並びは同じ平均) -->
       <div class="tblmode" id="narmode" style="display:none">
-        <button id="narall" class="evb act" title="すべての個体を、各リーグで1位の個体のSCPを100%としたときの割合の平均が高い順に並べます">平均順</button>
+        <button id="narall" class="evb act" title="すべての個体を、各リーグで1位の個体のSCPを100%としたときの割合の平均（SCP比）が高い順に並べます">SCP比順</button>
         <button id="nar100" class="evb end" title="2役＝どのリーグでも100位以内の個体だけを、同じ平均の高い順に並べます。3役＝メガのスーパー・ハイパーとも100位以内の個体だけを、メガのスーパー・ハイパーの平均の高い順に並べます（メガ前のハイパーは条件なし）。該当する個体が無いときは200位以内、300位以内…と自動で広げます">100位以内</button>
       </div>
     </div>
@@ -1058,9 +1060,9 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
     そのため、<b>1匹のメガをスーパーにもハイパーにも出せ、複数の役をこなせます</b>（ふつうのポケモンは、強化したCPのままなので1つのリーグにしか出せません）。
     メガ・ゲンシを選ぶと、リーグの下に<b>スーパー＋ハイパー両立</b>が出ます。押すと、両方のリーグで順位が高い個体ほど上に並べた一覧になります。</p>
   <ul>
-    <li><b>平均</b> ＝ スーパー・ハイパーそれぞれで1位の個体のSCPを100%としたときの割合の平均。この値が高い順に並べます</li>
+    <li><b>SCP比</b>（1位＝100%）＝ スーパー・ハイパーそれぞれで1位の個体のSCPを100%としたときの割合の平均。この値が高い順に並べます。3役で100位以内にしぼったときは、メガのスーパー・ハイパーだけの値（<b>メガSCP比</b>）です</li>
     <li>表の<b>スーパー</b>・<b>ハイパー</b>の列は、それぞれのリーグでの順位です</li>
-    <li>平均で並べると、片方のリーグが1位なら、もう片方が数百位の個体も上に来ます。一覧の右上で<b>100位以内</b>に切り替えると、2役はどのリーグでも100位以内の個体だけを同じ平均の順に並べます。3役は<b>メガのスーパー・ハイパーとも100位以内</b>の個体だけを、<b>メガのスーパー・ハイパーの平均</b>の順に並べます（メガ前のハイパーは条件にしません。スーパーマックスまで上げるには大量のメガエナジーが要るので、メガで高順位の個体を優先します。同じ値ならメガ前のハイパーも含めた3つの平均の順）。該当する個体が無いポケモンは、200位以内・300位以内…と自動で広げます。この中に入らない個体は「圏外」と出ます</li>
+    <li>SCP比で並べると、片方のリーグが1位なら、もう片方が数百位の個体も上に来ます。一覧の右上で<b>100位以内</b>に切り替えると、2役はどのリーグでも100位以内の個体だけを同じSCP比の順に並べます。3役は<b>メガのスーパー・ハイパーとも100位以内</b>の個体だけを、<b>メガのスーパー・ハイパーのSCP比</b>の順に並べます（メガ前のハイパーは条件にしません。スーパーマックスまで上げるには大量のメガエナジーが要るので、メガで高順位の個体を優先します。同じ値ならメガ前のハイパーも含めた3つの平均の順）。該当する個体が無いポケモンは、200位以内・300位以内…と自動で広げます。この中に入らない個体は「圏外」と出ます</li>
     <li><b>メガ スーパー＋ハイパー ＋メガ前 ハイパー</b> ＝ メガのスーパー・ハイパーに、メガシンカ前の姿のハイパーを加えた3つの平均で並べます。メガシンカ前の姿をハイパーの上限まで強化しておけば、メガシンカしたときはCPが自動で下がるので、1匹でこの3つに出せます（その個体はメガシンカ前のスーパーには入らないので数えません）。メガシンカ前の姿の最大CPがハイパーに300以上届かないポケモンには出しません</li>
   </ul>
   <h4>リトルカップ（CP500）</h4>
@@ -1466,10 +1468,10 @@ function renderBoth(B, belowFloor, pool, ai){
   const nn=document.getElementById('narnote');
   nn.style.display= state.nar? '' : 'none';
   nn.innerHTML= !state.nar? '' : n>NAR_STEP
-    ? (ai? 'メガのスーパー・ハイパーとも100位以内の個体が無いため、<b>メガ'+n+'位以内</b>の'+rows.length+'通りを、メガのスーパー・ハイパーの平均順に並べています（メガ前のハイパーは条件なし）'
-         : '全リーグ100位以内の個体が無いため、<b>全リーグ'+n+'位以内</b>の'+rows.length+'通りを平均順に並べています')
-    : (ai? 'メガのスーパー・ハイパーとも100位以内の'+rows.length+'通りを、メガのスーパー・ハイパーの平均順に並べています（メガ前のハイパーは条件なし）'
-         : 'どのリーグでも100位以内の'+rows.length+'通りを平均順に並べています');
+    ? (ai? 'メガのスーパー・ハイパーとも100位以内の個体が無いため、<b>メガ'+n+'位以内</b>の'+rows.length+'通りを、メガのSCP比の高い順に並べています（メガ前のハイパーは条件なし）'
+         : '全リーグ100位以内の個体が無いため、<b>全リーグ'+n+'位以内</b>の'+rows.length+'通りをSCP比の高い順に並べています')
+    : (ai? 'メガのスーパー・ハイパーとも100位以内の'+rows.length+'通りを、メガのSCP比の高い順に並べています（メガ前のハイパーは条件なし）'
+         : 'どのリーグでも100位以内の'+rows.length+'通りをSCP比の高い順に並べています');
   const cls=ai? 'aio' : 'both';
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add(cls); });
   const bn=ai? ai.b.n : '';
@@ -1480,11 +1482,11 @@ function renderBoth(B, belowFloor, pool, ai){
     cols.map(([,nm,cpt,who])=> ai
       ? '<th title="'+(who==='メガ'? state.p.n : bn)+'の'+nm+'リーグ（'+cpt+'）での順位です"><small>'+who+'</small>'+nm+'</th>'
       : '<th title="'+nm+'リーグ（'+cpt+'）での順位です">'+nm+'</th>').join('')+
-    '<th title="'+(ai? '各列のリーグで' : 'スーパー・ハイパーそれぞれで')+'1位の個体のSCPを100%としたときの割合の平均です。この値が高い順に並べます">平均</th>';
+    '<th title="'+(ai? '各列のリーグで' : 'スーパー・ハイパーそれぞれで')+'1位の個体のSCPを100%としたときの割合の平均です。この値が高い順に並べます">SCP比<small class="pct">1位＝100%</small></th>';
   const megaAvg= ai && state.nar;
   const tgF=full.reduce((m,x)=>Math.max(m,x.g.sp),0), tuF=full.reduce((m,x)=>Math.max(m,x.u.sp),0);
   const msOf=r=>(Math.pow(r.g.sp/tgF,2/3)+Math.pow(r.u.sp/tuF,2/3))/2;   // 圏外の行(しぼる前の行)にも同じ物差しで出す   // 3役の100位以内はメガのスーパー・ハイパーの平均で並べるので、その値を出す
-  if(megaAvg) document.getElementById('thd').lastElementChild.outerHTML='<th title="メガのスーパー・ハイパーそれぞれで1位の個体のSCPを100%としたときの割合の平均です。この値が高い順に並べます（同じならメガ前のハイパーも含めた3つの平均の順）">メガ平均</th>';
+  if(megaAvg) document.getElementById('thd').lastElementChild.outerHTML='<th title="メガのスーパー・ハイパーそれぞれで1位の個体のSCPを100%としたときの割合の平均です。この値が高い順に並べます（同じならメガ前のハイパーも含めた3つの平均の順）">メガSCP比<small class="pct">1位＝100%</small></th>';
   const listKey=[state.p.i,ai?'ga':'gu',state.cap,state.floor,state.nar?1:0].join('|');
   if(listKey!==state.listKey){ state.listKey=listKey; state.showN=10; }
   const stEl=document.getElementById('lgtstats');
