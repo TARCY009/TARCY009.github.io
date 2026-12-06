@@ -1468,9 +1468,9 @@ function renderBoth(B, belowFloor, pool, ai){
   const nn=document.getElementById('narnote');
   nn.style.display= state.nar? '' : 'none';
   nn.innerHTML= !state.nar? '' : n>NAR_STEP
-    ? (ai? 'メガのスーパー・ハイパーとも100位以内の個体が無いため、<b>メガ'+n+'位以内</b>の'+rows.length+'通りを、メガのSCP比の高い順に並べています（メガ前のハイパーは条件なし）'
+    ? (ai? 'メガのスーパー・ハイパーとも100位以内の個体が無いため、両方<b>'+n+'位以内</b>になる個体をメガでの強さ順に並べ、通常の姿のハイパーよりメガでの強さを優先しています。'
          : '全リーグ100位以内の個体が無いため、<b>全リーグ'+n+'位以内</b>の'+rows.length+'通りをSCP比の高い順に並べています')
-    : (ai? 'メガのスーパー・ハイパーとも100位以内の'+rows.length+'通りを、メガのSCP比の高い順に並べています（メガ前のハイパーは条件なし）'
+    : (ai? 'メガのスーパー・ハイパーが両方100位以内になる個体をメガでの強さ順に並べ、通常の姿のハイパーよりメガでの強さを優先しています。'
          : 'どのリーグでも100位以内の'+rows.length+'通りをSCP比の高い順に並べています');
   const cls=ai? 'aio' : 'both';
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add(cls); });
