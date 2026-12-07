@@ -1,7 +1,7 @@
 {
- "time": "2026-12-07 11:15",
+ "time": "2026-12-07 15:54",
  "base": "HEAD",
- "hash": "236b9b8b1f4498d3",
+ "hash": "cb9e7859cab0928d",
  "status": "stop",
  "stop": 1,
  "warn": 0,
@@ -49,7 +49,7 @@
   {
    "code": "I5",
    "level": "確認済み",
-   "msg": "環境上位の総当たり14400戦: 結果が変わった0戦はすべて変わったわざ・ポケモンの対戦",
+   "msg": "環境上位の総当たり14400戦: 結果が変わった0戦はすべて変わったわざ・ポケモンの対戦（環境リストも入れ替わっているので、いまのリストで比較）",
    "detail": [],
    "more": 0,
    "fix": []
@@ -65,8 +65,10 @@
   {
    "code": "I7",
    "level": "止める",
-   "msg": "答え合わせの不合格 1件（18件中）",
+   "msg": "答え合わせの不合格 3件（19件中）",
    "detail": [
+    "✖ rules-random: バトルルールのランダム検査が不合格",
+    "✖ 違反 3件（3戦）",
     "✖ mock-fx: 模擬戦の通しテストが不合格"
    ],
    "more": 0,
@@ -89,10 +91,10 @@
   "I2": 0.2,
   "I3": 0.0,
   "I4": 0.3,
-  "I5": 3.0,
-  "I6": 14.9,
-  "I7": 70.2,
-  "I8": 0.3
+  "I5": 4.7,
+  "I6": 18.2,
+  "I7": 104.6,
+  "I8": 0.1
  },
  "fixed": [
   {
@@ -100,6 +102,12 @@
    "ok": true,
    "msg": "全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）",
    "round": 1
+  },
+  {
+   "fix": "rebuild",
+   "ok": true,
+   "msg": "全ツールのデータを作り直した（build_data.py→build_gym.py→build_defense.py→build_max.py→build_pvp_data.py→build_mega_preview.py→build_iv.py→build_meta_moves.py）",
+   "round": 2
   }
  ]
 }
