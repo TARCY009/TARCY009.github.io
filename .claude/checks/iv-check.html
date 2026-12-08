@@ -69,6 +69,19 @@ f.onload = () => setTimeout(() => {
     W.document.querySelector('#lgtabs .lgc[data-lg="ul"]').click();
     ok('ふつうのリーグへ移ると既定（100位以内）に戻る', `${E('state.nar')} ${W.document.getElementById('lgr-gu').textContent.trim()}`, 'true 圏外');
     E('state.nar=false');
+    // メテノ（2026-12-08）: バトル開始時のりゅうせいのCP。答えはタダシさんの実機の実測（スーパー・フレンド戦）15回
+    // ［個体値, コアのPL, 実測のりゅうせいCP］。11/9/10 は 10/21 の検証画像の例
+    const MN = [[[4,14,11],9,696],[[4,3,10],13,965],[[3,14,10],13,983],[[1,15,13],14,1056],[[0,15,10],14,1076],
+      [[1,15,12],17,1228],[[1,15,14],23,1461],[[0,15,14],23,1440],[[3,6,0],25,1461],[[1,9,15],8,620],[[1,9,15],8.5,659],
+      [[1,8,13],17,1211],[[0,9,12],13,990],[[0,12,14],6,482],[[11,9,10],24,1498]];
+    const met = P('minior_meteor');
+    const mnBad = MN.filter(([iv, L, want]) => { const lv = W.miniorMeteorLv(iv[0], iv[1], iv[2], L);
+      return cp(met.a + iv[0], met.f + iv[1], met.h + iv[2], CPMS[(lv - 1) * 2]) !== want; })
+      .map(([iv, L]) => `${iv.join('/')}PL${L}`);
+    ok('メテノ りゅうせいのCP（実測15回）', mnBad.length ? 'ずれ ' + mnBad.join(' ') : '15/15', '15/15');
+    E('state.cap=50; state.floor=0');
+    const mr = W.miniorRows(), m300 = mr.find(r => r.ia === 3 && r.id === 6 && r.ih === 0);
+    ok('メテノ 3/6/0 の一覧の行（コアはスーパー上限・HPはコアのまま）', `PL${m300.g.lv}→${m300.mt.lv} HP${m300.mt.hp}`, 'PL26→51 HP105');
   } catch (e) {
     res.push(['実行エラー', false, String(e), '']);
   }
