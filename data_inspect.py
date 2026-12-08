@@ -46,7 +46,7 @@ DATA_FILES = [
     ('pokedex/unreleased.json', None), ('pokedex/mega_preview.json', None), ('pokedex/family.json', None),
     ('pvp-tests/answer_key.js', None), ('season_moves.py', None),
     # 自動修理が作る表（点検の結果を左右するので、変わったら点検し直す）
-    ('.github/season_auto.json', None), ('.github/auto_names.json', None),
+    ('.github/season_auto.json', None), ('.github/auto_names.json', None), ('.github/gbl_cups.json', None),
 ]
 
 # わざデータを使うページ（I6）。わざ・ポケモンを入れた状態のアドレスも混ぜる
@@ -587,7 +587,16 @@ def i7_checks(rep, ctx):
     r = subprocess.run([sys.executable, os.path.join(ROOT, '.claude/checks/run.py')] + names,
                        capture_output=True, text=True, timeout=1500, cwd=ROOT)
     lines = [l for l in r.stdout.split('\n') if l.startswith(('✔', '✖'))]
-    ng = [l for l in lines if l.startswith('✖')]
+    # 不合格は、その下に続く理由の行（最大8行）も添える（GitHub 上だけで落ちたとき、記録から原因を追えるように・2026-12-08）
+    ng, cur = [], None
+    for l in r.stdout.split('\n'):
+        if l.startswith('✖'):
+            cur = [l]; ng.append(cur)
+        elif l.startswith('✔'):
+            cur = None
+        elif cur is not None and l.strip() and len(cur) < 9:
+            cur.append('    ' + l.strip()[:200])
+    ng = ['\n'.join(x) for x in ng]
     if ng or r.returncode != 0:
         rep.stop('I7', f'答え合わせの不合格 {len(ng)}件（{len(lines)}件中）', ng or [r.stdout[-800:]], fix=['rebuild'])
     else:
@@ -656,7 +665,74 @@ def i8_answer(rep, ctx):
         rep.ok('I8', f'影響を受けた確定わざ構成{same + nor}件は、情報元の推奨と同じか推奨が無い')
 
 
-ALL = [i1_shape, i2_gm, i3_diff, i4_official, i5_ab, i6_pages, i7_checks, i8_answer]
+
+# ---------------------------------------------------------------- I9 GBLのカップ
+TYPE_JA_EN = {'ノーマル': 'NORMAL', 'ほのお': 'FIRE', 'みず': 'WATER', 'でんき': 'ELECTRIC', 'くさ': 'GRASS', 'こおり': 'ICE',
+              'かくとう': 'FIGHTING', 'どく': 'POISON', 'じめん': 'GROUND', 'ひこう': 'FLYING', 'エスパー': 'PSYCHIC', 'むし': 'BUG',
+              'いわ': 'ROCK', 'ゴースト': 'GHOST', 'ドラゴン': 'DRAGON', 'あく': 'DARK', 'はがね': 'STEEL', 'フェアリー': 'FAIRY'}
+
+
+@guarded('I9', 'GBLのカップ')
+def i9_cups(rep, ctx):
+    """公式記事の日程（.github/gbl_cups.json・gbl_cups.py）で開催中のカップが、GBLツールの特殊カップの一覧
+    （assets/meta_lists.js の CUP_LISTS）に入っているか。2026-12-08、今シーズンのカップが一覧に出ていなかったため。
+    推測では埋めない: 名前を当てられないカップ・情報元のランキングがまだ無いカップは要確認で知らせる"""
+    import gbl_cups
+    path = os.path.join(ROOT, '.github', 'gbl_cups.json')
+    if not os.path.exists(path):
+        rep.warn('I9', 'GBLのカップの日程（.github/gbl_cups.json）がまだ無い（公式記事を読めていない）', fix=['cups']); return
+    d = json.load(open(path, encoding='utf-8'))
+    now = datetime.datetime.now(JST)
+    today = (now - datetime.timedelta(hours=6)).strftime('%Y-%m-%d')
+    m = re.search(r'^window\.CUP_LISTS = (.*);$', _read('assets/meta_lists.js').decode('utf-8'), re.M)
+    cups = json.loads(m.group(1)) if m else []
+    have = {c['slug']: c for c in cups}
+    ends = [b for c in d.get('cups', {}).values() for a, b in c.get('periods', [])]
+    if ends and max(ends) <= today:
+        rep.warn('I9', f'シーズン「{d.get("season")}」の日程が終わっている（{max(ends)}）のに、次のシーズンの記事を読めていない',
+                 [d.get('url', '')], fix=['cups']); return
+    live, unknown = gbl_cups.active(d, now)
+    problems = []
+    for slug, (nm, a, b) in live.items():
+        c = have.get(slug)
+        if not c:
+            problems.append(f'開催中（{a}〜{b}）の「{nm}」（{slug}）が特殊カップの一覧に無い（情報元のランキングがまだ無いか、呼び名が違う）')
+            continue
+        if not c.get('list'):
+            problems.append(f'開催中の「{nm}」（{slug}）の環境上位が0匹')
+            continue
+        r = d['cups'].get(nm) or {}
+        ok_t = {TYPE_JA_EN.get(t) for t in r.get('types', [])} - {None}
+        ng_t = {TYPE_JA_EN.get(t) for t in r.get('ban_types', [])} - {None}
+        if ok_t or ng_t:   # 参加条件のタイプに合わないポケモンが多い＝カップの当てまちがいの可能性
+            bad = []
+            for e in c['list']:
+                ty = set((ctx['pvp']['pokemon'].get(e['k']) or {}).get('ty') or [])
+                if (ok_t and not ty & ok_t) or (ng_t and ty & ng_t):
+                    bad.append(e['n'])
+            if len(bad) > len(c['list']) * 0.1:
+                problems.append(f'「{nm}」（{slug}）の環境上位{len(c["list"])}匹のうち{len(bad)}匹が参加条件のタイプに合わない'
+                                f'（当てまちがいの可能性）: ' + '、'.join(bad[:8]))
+    for nm in unknown:
+        problems.append(f'開催中の「{nm}」を環境リストのカップに当てられない（gbl_cups.py の CUP_SLUG_MANUAL に人が足す）')
+    soon = (now + datetime.timedelta(days=14)).strftime('%Y-%m-%d')
+    later = []
+    for nm in d.get('unmapped', []):
+        per = (d['cups'].get(nm) or {}).get('periods', [])
+        if any(today < a <= soon for a, b in per):
+            problems.append(f'2週間以内に始まる「{nm}」（{per[0][0]}〜）を環境リストのカップに当てられない（CUP_SLUG_MANUAL に人が足す）')
+        elif any(b > today for a, b in per) or not per:
+            later.append(nm)
+    if problems:
+        rep.warn('I9', f'GBLのカップで確かめるべきもの（{len(problems)}件）', problems, fix=['cups'])
+    else:
+        names = '、'.join(f'{v[0]}' for v in live.values()) or 'なし'
+        rep.ok('I9', f'GBLのカップ: シーズン「{d.get("season")}」の開催中のカップ（{names}）は特殊カップの一覧に入っている')
+    if later:
+        rep.add('I9', '確認済み', f'まだ先のカップで、環境リストのカップに当てられない名前 {len(later)}件（始まる2週間前から要確認で知らせる）', later)
+
+
+ALL = [i1_shape, i2_gm, i3_diff, i4_official, i5_ab, i6_pages, i7_checks, i8_answer, i9_cups]
 
 POLICY = os.path.join(ROOT, '.github', 'auto_policy.json')
 PIPELINE = [['build_data.py'], ['gym-attack/build_gym.py'], ['gym-defense/build_defense.py'], ['max-battle/build_max.py'],
@@ -731,8 +807,19 @@ def fix_answer(ctx):
     return True, f'確定わざ構成{len(rows)}件を情報元のいまの推奨に合わせた'
 
 
+def fix_cups(ctx):
+    """GBLのカップの日程を公式記事から読み直し（gbl_cups.py）、特殊カップの一覧だけ作り直す（build_meta.py --cups-only）"""
+    out = []
+    for cmd in (['gbl_cups.py'], ['build_meta.py', '--cups-only']):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, cmd[0])] + cmd[1:], cwd=ROOT, capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            return False, f'{cmd[0]} が失敗: ' + (r.stdout + r.stderr).strip()[-300:]
+        out.append(r.stdout.strip().split('\n')[0])
+    return True, 'GBLのカップの日程を読み直し、特殊カップの一覧を作り直した（' + out[0] + '）'
+
+
 # 直す順（名前・シーズンの表を先に直してから作り直す）
-FIXERS = [('names', fix_names), ('season', fix_season), ('answer', fix_answer), ('rebuild', fix_rebuild)]
+FIXERS = [('names', fix_names), ('season', fix_season), ('cups', fix_cups), ('answer', fix_answer), ('rebuild', fix_rebuild)]
 
 
 def inspect(base, ci, only=None, quiet=False):

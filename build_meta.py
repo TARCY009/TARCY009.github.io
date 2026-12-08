@@ -8,9 +8,17 @@ PvPokeのランキング(オープンソース・シーズンごとに更新)か
 使い方: python3 build_meta.py
 シーズンが変わったら再実行すれば最新の環境に更新される。
 """
+import datetime
 import json
 import os
+import re
+import sys
 import urllib.request
+
+# --cups-only: 環境上位（META_LISTS・META_EXT）はいまのファイルのまま、特殊カップの一覧（CUP_LISTS）だけ作り直す。
+# 毎朝の自動更新が流す（カップは週の途中＝火曜の朝6時に入れ替わるため、毎週月曜の作り直しだけでは遅れる・2026-12-08）
+CUPS_ONLY = '--cups-only' in sys.argv
+GBL_CUPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.github', 'gbl_cups.json')
 
 TOP_N = 50    # 環境一覧・パーティ診断・環境スコアが使う基準の件数(変えると環境スコアの基準が動くので固定)
 EXT_N = 100   # カウンター検索の「上位100」用。51〜100位は別枠(META_EXT / cup.ext)に出す
@@ -71,9 +79,24 @@ def convert(entry):
     return out
 
 
+def read_current():
+    """いまの assets/meta_lists.js の META_LISTS・META_EXT（--cups-only 用）"""
+    with open("assets/meta_lists.js", encoding="utf-8") as f:
+        text = f.read()
+    out = []
+    for name in ("META_LISTS", "META_EXT"):
+        m = re.search(r"^window\." + name + r" = (.*);$", text, re.M)
+        if not m:
+            raise SystemExit(f"assets/meta_lists.js に {name} が見つからない（--cups-only は使えない）")
+        out.append(json.loads(m.group(1)))
+    return out
+
+
 meta = {}
 meta_ext = {}
-for lg, (cp, label) in LEAGUES.items():
+if CUPS_ONLY:
+    meta, meta_ext = read_current()
+for lg, (cp, label) in ({} if CUPS_ONLY else LEAGUES).items():
     rows = fetch(cp)
     picked, skipped = [], []
     for e in rows:
@@ -88,8 +111,35 @@ for lg, (cp, label) in LEAGUES.items():
     meta_ext[lg] = picked[TOP_N:]
     print(f"{label}(CP{cp}): {len(meta[lg])}匹採用(+拡張{len(meta_ext[lg])}匹) / 変換不可 {len(skipped)}件 {skipped[:5]}")
 
+def schedule():
+    """公式記事の日程（gbl_cups.py が書いた .github/gbl_cups.json）から、開催中・これから開催のカップと期間。
+    {slug-CP: [[開始日, 終了日], ...]}（日本時間・各日午前6時に切り替わる。終わった期間は入れない）"""
+    try:
+        with open(GBL_CUPS, encoding="utf-8") as f:
+            d = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return {}
+    today = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+             - datetime.timedelta(hours=6)).strftime("%Y-%m-%d")
+    out = {}
+    for c in d.get("cups", {}).values():
+        if not c.get("slug"):
+            continue
+        per = sorted(p for p in c.get("periods", []) if p[1] > today)
+        # 続いた週（12/15〜12/22 と 12/22〜12/29）は1つの期間にまとめる
+        merged = []
+        for a, b in per:
+            if merged and merged[-1][1] == a:
+                merged[-1][1] = b
+            else:
+                merged.append([a, b])
+        if merged:
+            out.setdefault(c["slug"], []).extend(merged)
+    return out
+
+
 def build_cup_list():
-    """いま開催中のカップ + 常設ぶん を、日本語名つきで並べる"""
+    """公式の日程で開催中・これから開催のカップ + 情報元のカップ定義で開催中のもの + 常設ぶん を、日本語名つきで並べる"""
     names = {}
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -111,14 +161,29 @@ def build_cup_list():
                 live.append((slug, cp))
     except Exception as e:
         print(f"カップ定義が取れなかったので常設ぶんだけ出す ({e})")
+    sched = schedule()
+    official = []
+    for key in sched:
+        slug, cp = key.rsplit("-", 1)
+        official.append((slug, int(cp)))
     out, seen = [], set()
-    for slug, cp in live + BASE_CUPS:
+    for slug, cp in official + live + BASE_CUPS:
         key = f"{slug}-{cp}"
         if key in seen:
             continue
         seen.add(key)
-        out.append((slug, cp, names.get(key) or titles.get(key) or key))
-    return out
+        out.append((slug, cp, names.get(key) or titles.get(key) or key, sched.get(key)))
+    # 並び: 開催中 → これから開催（始まる順）→ そのほか（いままでの順）
+    today = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+             - datetime.timedelta(hours=6)).strftime("%Y-%m-%d")
+    def order(x):
+        per = x[3] or []
+        if any(a <= today < b for a, b in per):
+            return (0, "")
+        if per:
+            return (1, per[0][0])
+        return (2, "")
+    return sorted(out, key=order)   # sorted は安定なので、同じ組の中はいままでの順
 
 
 def fetch_cup(cup, cp):
@@ -127,7 +192,7 @@ def fetch_cup(cup, cp):
 
 
 cups_out = []
-for slug, cp, label in build_cup_list():
+for slug, cp, label, per in build_cup_list():
     try:
         rows = fetch_cup(slug, cp)
     except Exception as e:
@@ -140,8 +205,11 @@ for slug, cp, label in build_cup_list():
         c = convert(e)
         if c is not None:
             picked.append(c)
-    cups_out.append({"slug": f"{slug}-{cp}", "label": label, "cp": cp,
-                     "list": picked[:TOP_N], "ext": picked[TOP_N:]})
+    ent = {"slug": f"{slug}-{cp}", "label": label, "cp": cp,
+           "list": picked[:TOP_N], "ext": picked[TOP_N:]}
+    if per:
+        ent["per"] = per   # 公式の日程の開催期間（日本時間・開始日〜終了日の午前6時）。画面が「開催中」を出す
+    cups_out.append(ent)
     print(f"{label}(CP{cp}): {len(picked[:TOP_N])}匹採用(+拡張{len(picked[TOP_N:])}匹)")
 
 with open("assets/meta_lists.js", "w", encoding="utf-8") as f:

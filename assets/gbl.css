@@ -76,6 +76,10 @@ h1 b{background:linear-gradient(92deg,var(--gl),var(--ml));-webkit-background-cl
 .cupslots button small{display:block;font-weight:400;font-size:.64rem;color:var(--sub);margin-top:2px}
 .cupslots button[aria-pressed="true"]{background:var(--ml);border-color:var(--ml);color:var(--onml)}
 .cupslots button[aria-pressed="true"] small{color:var(--onml)}
+/* 公式の日程で開催中のカップ（gbl-app.js の cupWhen・2026-12-08） */
+.cupslots button small .cuplive{font-weight:800;color:#6fe3a0}
+:root.light .cupslots button small .cuplive{color:#13804e}
+.cupslots button[aria-pressed="true"] small .cuplive,:root.light .cupslots button[aria-pressed="true"] small .cuplive{color:inherit}
 /* 過去のカップ(そのカップが最後に開催されたときの環境)。使う頻度が低いので畳んでおく */
 .pasttab{display:block;width:100%;margin-top:8px;padding:7px 6px;font-size:.72rem;font-weight:700;
   background:var(--tab);border:1px solid var(--line);border-radius:9px;color:var(--gold);cursor:pointer;

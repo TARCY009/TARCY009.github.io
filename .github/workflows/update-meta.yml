@@ -36,6 +36,10 @@ jobs:
         with:
           python-version: '3.12'
 
+      # カップの日程（公式記事）を先に読み、開催中・これから開催のカップも特殊カップに入れる（2026-12-08）
+      - name: GBLのカップの日程を公式記事から読む
+        run: python3 gbl_cups.py || echo "GBLのカップの日程は今回読めなかった（前のまま）"
+
       - name: 環境上位リストを再生成
         run: python3 build_meta.py
 
@@ -88,7 +92,7 @@ jobs:
             git add assets/meta_lists.js assets/meta_moves.js pvp-tests/meta_changes.md
             # 自動修理で作り直したデータ（あれば）も一緒に公開する
             # 1つずつ足す（まとめて足すと、1つでも無いファイルがあれば全部が黙って抜けるため）
-            for f in pvp-tests/answer_key.js godata.json pvp_data.js pvp_data.json dps/index.html iv-checker/index.html gym-attack/data gym-defense/data max-battle/data pokedex/unreleased.json pokedex/mega_preview.json pokedex/family.json .github/auto_names.json .github/season_auto.json .github/gm_priority.json .github/inspect_report.json .github/inspect_report.md; do
+            for f in .github/gbl_cups.json pvp-tests/answer_key.js godata.json pvp_data.js pvp_data.json dps/index.html iv-checker/index.html gym-attack/data gym-defense/data max-battle/data pokedex/unreleased.json pokedex/mega_preview.json pokedex/family.json .github/auto_names.json .github/season_auto.json .github/gm_priority.json .github/inspect_report.json .github/inspect_report.md; do
               if [ -e "$f" ]; then git add "$f"; fi
             done
             git commit -m "chore: GBL環境上位リストとわざ構成を自動更新（${HEADLINE}）" \

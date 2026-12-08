@@ -1416,8 +1416,18 @@ function loadPast() {
   });
   return pastLoad;
 }
+// 公式の日程（build_meta.py が c.per に入れる・日本時間で各日午前6時に切り替わる）から「開催中・◯/◯まで」「◯/◯から」
+const cupMd = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+function cupWhen(c) {
+  if (!Array.isArray(c.per) || !c.per.length) return '';
+  const k = new Date(Date.now() + (9 - 6) * 3600e3).toISOString().slice(0, 10);   // 日本時間の午前6時前は前の日
+  const now = c.per.find(p => p[0] <= k && k < p[1]);
+  if (now) return `<b class="cuplive">開催中・${cupMd(now[1])}まで</b>・`;
+  const next = c.per.find(p => k < p[0]);
+  return next ? `${cupMd(next[0])}から・` : '';
+}
 const cupBtn = c =>
-  `<button data-slug="${c.slug}" aria-pressed="${!!(cup && cup.slug === c.slug)}">${c.label}<small>${c.ym ? cupYm(c) + '・' : ''}${c.cp === 10000 ? 'CP上限なし' : 'CP' + c.cp}</small></button>`;
+  `<button data-slug="${c.slug}" aria-pressed="${!!(cup && cup.slug === c.slug)}">${c.label}<small>${cupWhen(c)}${c.ym ? cupYm(c) + '・' : ''}${c.cp === 10000 ? 'CP上限なし' : 'CP' + c.cp}</small></button>`;
 function pastHtml() {
   if (!pastCups) return '<div class="pastload">読み込み中…</div>';
   let year = '';

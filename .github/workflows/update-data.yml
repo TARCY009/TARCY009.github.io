@@ -76,6 +76,15 @@ jobs:
       - name: 個体値チェッカーのポケモンを同期
         run: python3 iv-checker/build_iv.py
 
+      # GBLのカップは週の途中（火曜の朝6時）に入れ替わるので、毎週月曜の環境リストの作り直しだけでは遅れる（2026-12-08・
+      # 今シーズンのカップが特殊カップに出ていなかった）。公式記事の日程（gbl_cups.py → .github/gbl_cups.json）を毎朝読み、
+      # 特殊カップの一覧（CUP_LISTS）だけ作り直す。環境上位（META_LISTS）は毎週のまま。漏れは点検の I9 が要確認で知らせる
+      - name: GBLのカップの日程を公式記事から読む
+        run: python3 gbl_cups.py || echo "GBLのカップの日程は今回読めなかった（前のまま）"
+
+      - name: GBLの特殊カップの一覧を作り直す
+        run: python3 build_meta.py --cups-only || echo "特殊カップの一覧は今回作り直せなかった（前のまま）"
+
       # わざの追加や削除で確定値がずれることがあるので、環境上位のわざ構成も作り直す
       # （報告は changes.md にまとまるので、ここでは meta_changes.md を書き換えない）
       - name: 環境上位のわざ構成を作り直す
@@ -123,7 +132,7 @@ jobs:
                  gym-attack/data/gym_data.json gym-attack/data/gym_data.js gym-attack/data/gym_unreleased.json
                  gym-defense/data/defense_data.js gym-defense/data/defense_data.json gym-defense/data/defense_unreleased.json
                  max-battle/data/max_data.js max-battle/data/max_unreleased.json
-                 pvp_data.js pvp_data.json assets/meta_moves.js pvp-tests/answer_key.js
+                 pvp_data.js pvp_data.json assets/meta_moves.js assets/meta_lists.js pvp-tests/answer_key.js
                  iv-checker/index.html pokedex/unreleased.json pokedex/mega_preview.json pokedex/family.json"
           if git diff --quiet -- $FILES; then
             echo "データに変化なし。今回は更新しない"
@@ -147,7 +156,7 @@ jobs:
           # 「保存していない変更がある」で失敗しないよう --autostash を付ける。直したことの控え（gm_priority.json）も
           # 公開していないので保存しない（公開した日のお知らせからその直しが消えないように）
           if [ "${{ steps.inspect.outputs.stop }}" = "1" ]; then git checkout -- .github/gm_priority.json 2>/dev/null || true; fi
-          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/inspect_report.md .github/season_auto.json .github/auto_names.json .github/gm_priority.json
+          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/inspect_report.md .github/season_auto.json .github/auto_names.json .github/gm_priority.json .github/gbl_cups.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
