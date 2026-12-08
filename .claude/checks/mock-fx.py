@@ -7,7 +7,7 @@
 import os, re, sys, json, glob, socket, shutil, tempfile, threading, pathlib, subprocess
 import http.server, urllib.parse, posixpath
 
-ROOT = pathlib.Path('/Users/t.t/Desktop/TARCY009.github.io')
+ROOT = pathlib.Path(__file__).resolve().parents[2]   # 置き場所から求める（GitHub の実行環境でも動くように）
 
 # ページに差し込むスクリプト（演出の記録＋自動操作）
 INJECT = """<script>
