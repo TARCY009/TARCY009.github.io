@@ -15,14 +15,7 @@
 """
 
 VERIFIED = {
-    'SLIGGOO_HISUIAN': {'day': '2026-11-08', 'src': 'タダシさんの実機スクショ',
-                        'q': ['TACKLE', 'WATER_GUN'],
-                        'c': ['SLUDGE_WAVE', 'HEAVY_SLAM', 'WATER_PULSE', 'DRAGON_PULSE'],
-                        'ty': ['STEEL', 'DRAGON']},
-    'GOODRA_HISUIAN':  {'day': '2026-11-08', 'src': 'タダシさんの実機スクショ',
-                        'q': ['IRON_TAIL', 'WATER_GUN', 'DRAGON_TAIL'],
-                        'c': ['SLUDGE_WAVE', 'HEAVY_SLAM', 'HYDRO_PUMP', 'DRACO_METEOR'],
-                        'ty': ['STEEL', 'DRAGON']},
+    # ヒスイヌメイル・ヒスイヌメルゴン（2026-11-08）は情報元が同じ値に追いついたので2026-12-08に外した
 }
 
 

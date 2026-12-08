@@ -24,6 +24,8 @@ MAX_ITEMS = 5
 MAX_LEN = 70
 # 毎回ほぼ同じになる節: 変わったときだけ「見出し（件数）」の1行にする
 REPEAT = ('確定わざ構成の見直し候補', '内訳', '食い違', '人の確認がまだ')
+# 毎朝同じ知らせが並びがちな節: 前回の回に出していない項目だけ出す（全部出し済みなら節ごと出さない・2026-12-08タダシさん指摘）
+NEW_ONLY = ('ゲーム内データ',)
 # 送らなくてよい節
 DROP = ('データ更新の内容', '環境リストの更新結果')
 
@@ -73,6 +75,13 @@ def main():
             state[key] = h
             body.append(f'- {title.split("｜")[-1]}：前回から変わりました（{len(items)}件）')
             continue
+        new = next((r for r in NEW_ONLY if r in title), None)
+        if new:
+            key = f'{kind}:{new}:items'
+            prev = set(state.get(key, []))
+            state[key] = items
+            items = [x for x in items if x not in prev]
+            if not items: continue
         shown = items[:MAX_ITEMS] + ([f'ほか{len(items) - MAX_ITEMS}件'] if len(items) > MAX_ITEMS else [])
         if '｜' in title:                                   # 親見出しの下の節（環境リストのリーグごと）は1行に詰める
             parent, sub = title.split('｜', 1)
