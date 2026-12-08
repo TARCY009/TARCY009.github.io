@@ -138,7 +138,8 @@ def sub_check(rel, args, label, timeout=600):
     return fn
 
 
-LAUNCH_FILES = ['.claude/checks/*.py', '.claude/checks/rules/*.py', 'data_inspect.py', 'pokepage/collect/*.py']
+LAUNCH_FILES = ['.claude/checks/*.py', '.claude/checks/rules/*.py', 'data_inspect.py', 'pokepage/collect/*.py',
+                '*.py', 'iv-checker/*.py', 'gym-attack/*.py', 'gym-defense/*.py', 'max-battle/*.py', '.github/*.py']   # GitHub で動くスクリプト
 
 
 def launch_problems(name, text):
@@ -151,13 +152,16 @@ def launch_problems(name, text):
         out.append(f'{name}: 起動の指定に --no-sandbox が無い呼び出しがある（--dump-dom {n_dump}か所・--no-sandbox {text.count(chr(39) + "--no-sandbox" + chr(39))}か所）')
     if '~/Library/Caches/ms-playwright' in text and '~/.cache/ms-playwright' not in text:
         out.append(f'{name}: ブラウザを Mac の置き場所でしか探していない（Linux の ~/.cache/ms-playwright も探す）')
+    # このMacのフォルダの決め打ち（2026-12-08: mock-fx が ROOT を /Users/… に決め打ちしていて、GitHub 上だけページが開けず毎朝の公開を止めていた）
+    if re.search(r"['\"]/Users/", text) or re.search(r"ROOT\s*=\s*(pathlib\.)?Path\(\s*['\"]/", text):
+        out.append(f'{name}: フォルダの場所を文字で決め打ちしている（GitHub の実行環境には無い場所。__file__ から求める）')
     return out
 
 
 def check_browser_launch(port):
     """ブラウザを起動する検査が GitHub の実行環境（Linux）でも動く書き方か。わざと壊した文で検査自体も確かめる"""
-    bad = launch_problems('（自己点検）', "subprocess.run([c, '--disable-gpu', '--dump" + "-dom', u]) '~/Library/Caches/ms-play" + "wright'")
-    if len(bad) != 2:
+    bad = launch_problems('（自己点検）', "subprocess.run([c, '--disable-gpu', '--dump" + "-dom', u]) '~/Library/Caches/ms-play" + "wright' ROOT = '/Us" + "ers/x'")
+    if len(bad) != 3:
         return False, '検査そのものが壊れた書き方を見つけられない（自己点検が不合格）'
     probs, n = [], 0
     for pat in LAUNCH_FILES:
