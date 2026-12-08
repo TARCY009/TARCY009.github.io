@@ -522,6 +522,13 @@ body.rkm-open{overflow:hidden}
   transition:transform .08s ease,box-shadow .08s ease}
 #lgextra .lgc.lgboth .lgc-n{display:block;font-size:.7rem;font-weight:800;line-height:1.4;letter-spacing:.02em;color:#fff}
 #lgextra .lgc.lgboth .sl{color:var(--x-sl)} #lgextra .lgc.lgboth .hl{color:var(--x-hl)}
+/* メテノ(2026-12-08): スーパー・ハイパー・マスターの3つを横に並べる。マスターの字は紫 */
+#lgextra.mn3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lgextra.mn3 .lgc.lgboth{min-width:0}
+@media(max-width:560px){#lgextra.mn3 .role{display:none} #lgextra.mn3 .bt{justify-content:flex-end} #lgextra.mn3 .lgc.lgboth .lgc-r{font-size:1.15rem}
+  #lgextra.mn3 .lgc.lgboth .lgc-n{font-size:.62rem;letter-spacing:0}}
+#lgextra .lgc.lgboth .ml{color:#c9a7ff} #lgextra .lgc.lgboth.act .ml{color:#e3d2ff;-webkit-text-stroke:3px rgba(40,14,70,.75)}
+:root.light #lgextra .lgc.lgboth:not(.act) .ml{color:#7a3fd0}
 #lgextra .lgc.lgboth .ln{display:block;white-space:nowrap}
 #lgextra .bt{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
 #lgextra .role{font-size:.68rem;font-weight:900;letter-spacing:.04em;padding:2px 7px;border-radius:999px;line-height:1.3;white-space:nowrap;
@@ -877,9 +884,11 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
     <button class="lgc lgboth" data-lg="gu" id="lgboth" title="スーパーとハイパーの両方で順位が高い個体ほど上に並べたときの、この個体値の順位です。それぞれのリーグで1位の個体のSCPを100%としたときの割合の平均で並べます。メガシンカ中はリーグのCP制限に合わせてCPが自動で調整されるので、1匹で両方のリーグに出せます"><span class="lgc-n">メガ <span class="sl">スーパー</span>＋<span class="hl">ハイパー</span></span><span class="bt"><span class="role">2役</span><span class="lgc-r" id="lgr-gu">—</span></span></button>
     <button class="lgc lgboth" data-lg="ga" id="lgaio" style="display:none" title="メガのスーパー・ハイパーと、メガシンカ前の姿のハイパーの3つで順位が高い個体ほど上に並べたときの、この個体値の順位です。メガシンカ前の姿をハイパーの上限まで強化すれば、メガシンカでCPが自動で下がるので1匹で3つに出せます。それぞれ1位の個体のSCPを100%としたときの割合の平均で並べます"><span class="lgc-n" id="lgaion"></span><span class="bt"><span class="role">3役</span><span class="lgc-r" id="lgr-ga">—</span></span></button>
     <!-- メテノだけ(2026-12-08): スーパーのコア＋りゅうせい -->
-    <button class="lgc lgboth" data-lg="mn" id="lgminior" style="grid-column:1/-1" title="スーパーリーグで、コアの姿の順位と、バトル開始時のりゅうせいの姿の順位の両方を見る一覧です。並びはコアの順位で、りゅうせいの順位を横に出します。ボックスではコアの姿なので、CP制限はコアで判定されます"><span class="lgc-n"><span class="ln"><span class="sl">スーパー</span> コア＋りゅうせい</span></span><span class="bt"><span class="role">両すがた</span><span class="lgc-r" id="lgr-mn">—</span></span></button>
+    <button class="lgc lgboth mnb" data-lg="mn" id="lgminior" style="display:none" title="スーパーリーグ（CP1500以下）で、コアの姿の順位と、バトル開始時のりゅうせいの姿の順位の両方を見る一覧です。並びはコアの順位で、りゅうせいの順位を横に出します。ボックスではコアの姿なので、CP制限はコアで判定されます"><span class="lgc-n"><span class="ln"><span class="sl">スーパー</span></span><span class="ln">コア＋りゅうせい</span></span><span class="bt"><span class="role">両すがた</span><span class="lgc-r" id="lgr-mn">—</span></span></button>
+    <button class="lgc lgboth mnb" data-lg="mnu" id="lgminioru" style="display:none" title="ハイパーリーグ（CP2500以下）で、コアの姿の順位と、バトル開始時のりゅうせいの姿の順位の両方を見る一覧です。並びはコアの順位で、りゅうせいの順位を横に出します。ボックスではコアの姿なので、CP制限はコアで判定されます"><span class="lgc-n"><span class="ln"><span class="hl">ハイパー</span></span><span class="ln">コア＋りゅうせい</span></span><span class="bt"><span class="role">両すがた</span><span class="lgc-r" id="lgr-mnu">—</span></span></button>
+    <button class="lgc lgboth mnb" data-lg="mnm" id="lgminiorm" style="display:none" title="マスターリーグ（CP制限なし）で、コアの姿の順位と、バトル開始時のりゅうせいの姿の順位の両方を見る一覧です。並びはコアの順位で、りゅうせいの順位を横に出します。ボックスではコアの姿なので、CP制限はコアで判定されます"><span class="lgc-n"><span class="ln"><span class="ml">マスター</span></span><span class="ln">コア＋りゅうせい</span></span><span class="bt"><span class="role">両すがた</span><span class="lgc-r" id="lgr-mnm">—</span></span></button>
   </div>
-  <div class="iv-hint expl" id="mnhint" style="display:none;margin-top:10px">メテノはボックスではコアの姿で、スーパーリーグではバトル開始時にりゅうせいの姿になります。りゅうせいは攻撃・防御だけPLが上がり（コアをスーパーの上限まで強化すると、りゅうせいもその個体の上限PL）、HPはコアのままです。ハイパー・マスターは上がり方が違うため、両すがたの順位はスーパーだけです。</div>
+  <div class="iv-hint expl" id="mnhint" style="display:none;margin-top:10px">メテノはボックスではコアの姿で、トレーナーバトルではバトル開始時にりゅうせいの姿になります。りゅうせいは攻撃・防御だけPLが上がり（コアをそのリーグの上限まで強化すると、りゅうせいもその個体の上限PL）、HPはコアのままです。マスターは上限が無いので、りゅうせいのPLはほとんど上がりません。</div>
   <div class="iv-hint expl" id="megahint" style="display:none;margin-top:10px">メガシンカが使えるリーグ（メガ版のリーグ）にメガを出すと、ゲーム内でCPがそのリーグの上限に合わせて自動で調整されます。だから1匹のメガで「2役」（スーパーとハイパー）、メガ前をハイパーの上限まで強化しておけば「3役」（＋メガ前のハイパー）をこなせます。</div>
   <div class="iv-hint expl" id="lghint" style="margin-top:8px">行＝進化前・進化後・メガ（この個体値のまま進化させたときの順位）。行をタップでその姿、リーグのボタンで下の一覧を切り替え。</div>
   <!-- 計算の前提(並び順・PL上限・入手方法)はふだん1つのボタンに畳む(2026-11-28タダシさん指示)。ボタンにいまの設定を要約して出す -->
@@ -1070,10 +1079,9 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
   </ul>
   <h4>メテノのコア＋りゅうせい</h4>
   <ul>
-    <li>メテノはボックスではコアの姿で、CP制限もコアのCPで判定されます。スーパーリーグではバトル開始時にりゅうせいの姿になり、HPが半分を切るとコアに変わります。</li>
-    <li>りゅうせいは攻撃・防御だけPLが上がり、HPはコアのままです。コアをスーパーの上限まで強化すると、りゅうせいもその個体のスーパーの上限PLになります（CP1500に収まるいちばん高いPL・最大PL55）。</li>
-    <li>メテノを選ぶと出る<b>スーパー コア＋りゅうせい</b>を押すと、コアの順位の順に、りゅうせいの順位を並べて見られます。<b>100位以内</b>にすると、コア・りゅうせいとも100位以内の個体だけを残します。</li>
-    <li>ハイパー・マスターでは、りゅうせいのPLの上がり方が違うため、この一覧はスーパーだけです。</li>
+    <li>メテノはボックスではコアの姿で、CP制限もコアのCPで判定されます。トレーナーバトルではバトル開始時にりゅうせいの姿になり、HPが半分を切るとコアに変わります。</li>
+    <li>りゅうせいは攻撃・防御だけPLが上がり、HPはコアのままです。コアをそのリーグの上限まで強化すると、りゅうせいもその個体の上限PLになります（そのリーグのCP上限に収まるいちばん高いPL・最大PL55）。マスターは上限が無いので、りゅうせいのPLはほとんど上がりません。</li>
+    <li>メテノを選ぶと出る<b>コア＋りゅうせい</b>（スーパー・ハイパー・マスター）を押すと、コアの順位の順に、りゅうせいの順位を並べて見られます。<b>100位以内</b>にすると、コア・りゅうせいとも100位以内の個体だけを残します。</li>
   </ul>
   <h4>リトルカップ（CP500）</h4>
   <p>リーグの左端の<b>リトル</b>は、CP500以下で戦うリトルカップでの順位です。最近は開催されていませんが、終了の発表が無いため残してあります。進化前のポケモン（デルビルなど）の厳選に使えます。</p>
@@ -1264,31 +1272,36 @@ function narrowRows(rows){
 //   L＝コアのPL、M・C＝その個体のりゅうせい・コアが「切り捨て前のCP」で1500以下に収まるいちばん高いPL(PL55まで・55でも収まらなければ80)。
 //   そのあと、りゅうせいのCPが1500を超える間は0.5ずつ下げる。
 // 切り捨て後のCPで M・C を決めると 4/3/10 PL13(りゅうせいPL48.5のCPが1500.52)が実測と合わない。
-// コアをスーパーの上限まで強化すると(L＝C)、りゅうせいもその個体の上限PLになる。
-// ハイパー・マスターは決まりが違う(マスターはほぼ上がらない)ので出さない
+// コアをそのリーグの上限まで強化すると(L＝C)、りゅうせいもその個体の上限PLになる。
+// ハイパー・マスターも同じ式(1500をそのリーグのCP上限に置きかえる・制限なしのマスターは M＝C＝80)。
+// 2026-12-08の実測: ハイパー3匹(CP1033・514・826)・マスター1匹(コアPL17→りゅうせいPL17.5)が一致
 const MINIOR={core:'minior_core', met:'minior_meteor'};
+const MN_LG={mn:'gl', mnu:'ul', mnm:'ml'};   // ボタン(state.both)→リーグ
 const isMiniorP=p=>!!p && (p.i===MINIOR.core || p.i===MINIOR.met);
 const MN_TOP=Math.min(CPMS.length-1, 108);   // PL55
-function miniorHi(b,ia,id_,ih){
+function miniorHi(b,ia,id_,ih,cap){
+  if(cap==null) return 80;
   const raw=i=>(b.a+ia)*sqrt(b.f+id_)*sqrt(b.h+ih)*CPMS[i]*CPMS[i]/10;
-  if(raw(MN_TOP)<=1500) return 80;
-  let i=MN_TOP; while(i>0 && raw(i)>1500) i--;
+  if(raw(MN_TOP)<=cap) return 80;
+  let i=MN_TOP; while(i>0 && raw(i)>cap) i--;
   return 1+i/2;
 }
-function miniorMeteorLv(ia,id_,ih,L){
+function miniorMeteorLv(ia,id_,ih,L,cap){
+  if(cap===undefined) cap=CAPS.gl;
   const c=POKE[IDX[MINIOR.core]], m=POKE[IDX[MINIOR.met]];
-  const M=miniorHi(m,ia,id_,ih), C=miniorHi(c,ia,id_,ih);
+  const M=miniorHi(m,ia,id_,ih,cap), C=miniorHi(c,ia,id_,ih,cap);
   let lv=Math.min(1+Math.floor(2*(M-1)*L/C)/2, 1+MN_TOP/2);
-  while(lv>1 && cp(m.a+ia, m.f+id_, m.h+ih, CPMS[(lv-1)*2])>1500) lv-=0.5;
+  while(cap!=null && lv>1 && cp(m.a+ia, m.f+id_, m.h+ih, CPMS[(lv-1)*2])>cap) lv-=0.5;
   return lv;
 }
 const miniorCache={};
-function miniorRows(){
-  const key=state.cap+'|'+state.floor;
+function miniorRows(lg){
+  lg=lg||'gl';
+  const key=lg+'|'+state.cap+'|'+state.floor;
   if(miniorCache[key]) return miniorCache[key];
-  const c=POKE[IDX[MINIOR.core]], m=POKE[IDX[MINIOR.met]];
-  const rows=assignRanks(rankAll(c, CAPS.gl, state.cap, state.floor),'scp').map(r=>{
-    const lv=miniorMeteorLv(r.ia, r.id, r.ih, r.lv), k=CPMS[(lv-1)*2];
+  const c=POKE[IDX[MINIOR.core]], m=POKE[IDX[MINIOR.met]], cap=CAPS[lg];
+  const rows=assignRanks(rankAll(c, cap, state.cap, state.floor),'scp').map(r=>{
+    const lv=miniorMeteorLv(r.ia, r.id, r.ih, r.lv, cap), k=CPMS[(lv-1)*2];
     const A=(m.a+r.ia)*k, D=(m.f+r.id)*k;
     return {ia:r.ia, id:r.id, ih:r.ih, rank:r.rank, g:r,
             mt:{lv, cp:cp(m.a+r.ia, m.f+r.id, m.h+r.ih, k), sp:A*D*r.hp, at:A, df:D, hp:r.hp}};
@@ -1377,7 +1390,8 @@ function render(){
   const mega=isMegaP(state.p), ai=mega? aioLeagues(state.p) : null, mn=isMiniorP(state.p);
   document.getElementById('lgextra').style.display=(mega||mn)?'':'none';
   document.getElementById('lgboth').style.display=mega?'':'none';
-  document.getElementById('lgminior').style.display=mn?'':'none';
+  document.querySelectorAll('#lgextra .mnb').forEach(b=>b.style.display=mn?'':'none');
+  document.getElementById('lgextra').classList.toggle('mn3', mn);
   document.getElementById('mnhint').style.display=mn?'':'none';
   document.getElementById('megahint').style.display=mega?'':'none';
   document.getElementById('lgaio').style.display=ai?'':'none';
@@ -1390,7 +1404,7 @@ function render(){
   }
   // メガ1つだけのときは両立を横いっぱいに
   document.getElementById('lgboth').style.gridColumn= ai? '' : '1/-1';
-  if((!mega && (state.both==='gu'||state.both==='ga')) || (state.both==='ga' && !ai) || (state.both==='mn' && !mn)){ state.both=false; syncLgAct(); }
+  if((!mega && (state.both==='gu'||state.both==='ga')) || (state.both==='ga' && !ai) || (MN_LG[state.both] && !mn)){ state.both=false; syncLgAct(); }
   if(!state.both) state.nar=true;   // 2役・3役を離れたら既定(100位以内)に戻す＝リーグの下の札はいつも100位以内の順位
   if(mega){
     const put=(mode)=>{
@@ -1407,13 +1421,17 @@ function render(){
     if(state.both==='ga'){ renderBoth(ga, belowFloor, pool, ai); return; }
   }
   if(mn){
-    const full=miniorRows(), fIdx=belowFloor? -1 : findRank(full, state.iv);
-    const nr=narrowMinior(full), bIdx=fIdx<0? -1 : findRank(nr.rows, state.iv);
-    const el=document.getElementById('lgr-mn');
-    if(bIdx>=0){ const r=nr.rows[bIdx].rank; el.innerHTML=r+'<span class="u">位</span>'; el.className='lgc-r '+medalCls(r); }
-    else if(fIdx>=0){ el.textContent='圏外'; el.className='lgc-r'; }
-    else { el.textContent='—'; el.className='lgc-r'; }
-    if(state.both==='mn'){ renderMinior({rows:nr.rows, idx:bIdx, full, fIdx, n:nr.n}, belowFloor, pool); return; }
+    let cur=null;
+    Object.keys(MN_LG).forEach(key=>{
+      const lg=MN_LG[key], full=miniorRows(lg), fIdx=belowFloor? -1 : findRank(full, state.iv);
+      const nr=narrowMinior(full), bIdx=fIdx<0? -1 : findRank(nr.rows, state.iv);
+      const el=document.getElementById('lgr-'+key);
+      if(bIdx>=0){ const r=nr.rows[bIdx].rank; el.innerHTML=r+'<span class="u">位</span>'; el.className='lgc-r '+medalCls(r); }
+      else if(fIdx>=0){ el.textContent='圏外'; el.className='lgc-r'; }
+      else { el.textContent='—'; el.className='lgc-r'; }
+      if(state.both===key) cur={rows:nr.rows, idx:bIdx, full, fIdx, n:nr.n};
+    });
+    if(cur){ renderMinior(cur, belowFloor, pool, MN_LG[state.both]); return; }
   }
   ['rktbl','metbl'].forEach(id=>document.getElementById(id).classList.remove('both','aio'));
   document.getElementById('narmode').style.display='none';
@@ -1606,8 +1624,10 @@ function renderBoth(B, belowFloor, pool, ai){
 }
 
 // メテノの「コア＋りゅうせい」の一覧(列: 順位・個体値・コアの順位・りゅうせいの順位・PL コア→りゅうせい)。並びはコアの順位
-function renderMinior(B, belowFloor, pool){
+function renderMinior(B, belowFloor, pool, lg){
   const {rows, idx, full, fIdx, n}=B;
+  lg=lg||'gl';
+  const LGN={gl:['スーパー','CP1500以下'],ul:['ハイパー','CP2500以下'],ml:['マスター','CP制限なし']}[lg];
   const sticky=document.getElementById('sticky');
   document.getElementById('result').style.display='block';
   ['tblmode','evorow','evonote'].forEach(id=>document.getElementById(id).style.display='none');
@@ -1623,14 +1643,14 @@ function renderMinior(B, belowFloor, pool){
     : 'コア・りゅうせいとも100位以内の'+rows.length+'通りを、コアの順位の順に並べています');
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add('both'); });
   document.getElementById('thd').innerHTML='<th>順位</th><th title="攻撃／防御／HPの個体値の組み合わせです">個体値</th>'+
-    '<th title="コアの姿のスーパーリーグ（CP1500以下）での順位です。ボックスではコアの姿なので、CP制限はコアで判定されます">コア</th>'+
-    '<th title="スーパーリーグのバトル開始時の、りゅうせいの姿の順位です。攻撃・防御はりゅうせいのPL、HPはコアのままで計算します">りゅうせい</th>'+
-    '<th title="コアをスーパーの上限まで強化したときのPLと、そのときのバトル開始時のりゅうせいのPLです">PL<small class="pct">コア→りゅうせい</small></th>';
-  const listKey=[state.p.i,'mn',state.cap,state.floor,state.nar?1:0].join('|');
+    '<th title="コアの姿の'+LGN[0]+'リーグ（'+LGN[1]+'）での順位です。ボックスではコアの姿なので、CP制限はコアで判定されます">コア</th>'+
+    '<th title="'+LGN[0]+'リーグのバトル開始時の、りゅうせいの姿の順位です。攻撃・防御はりゅうせいのPL、HPはコアのままで計算します">りゅうせい</th>'+
+    '<th title="コアを'+LGN[0]+'の上限まで強化したときのPLと、そのときのバトル開始時のりゅうせいのPLです">PL<small class="pct">コア→りゅうせい</small></th>';
+  const listKey=[state.p.i,'mn',lg,state.cap,state.floor,state.nar?1:0].join('|');
   if(listKey!==state.listKey){ state.listKey=listKey; state.showN=10; }
   const stEl=document.getElementById('lgtstats');
   document.getElementById('lvnote').textContent='';
-  const lbl='コア＋りゅうせい'+(state.nar? '・両方'+n+'位以内' : '');
+  const lbl=LGN[0]+' コア＋りゅうせい'+(state.nar? '・両方'+n+'位以内' : '');
   if(fIdx<0 || !rows.length){
     if(stEl) stEl.innerHTML='<span class="lgterr">'+(belowFloor? '入力個体値がこの入手方法の最低値('+state.floor+')未満です' : 'この個体はリーグCP制限を満たせません')+'</span>';
     document.getElementById('top10').innerHTML='';
@@ -1656,13 +1676,13 @@ function renderMinior(B, belowFloor, pool){
   const mw=document.getElementById('mewrap');
   if(out || idx>=showN){ document.getElementById('mebody').innerHTML='<tr class="me">'+line(me)+'</tr>'; mw.style.display='block'; }
   else mw.style.display='none';
-  document.getElementById('bplink').href='/breakpoint/?lg=1500&me='+encodeURIComponent(state.p.i)+'&miv='+state.iv.join('.');
+  document.getElementById('bplink').href='/breakpoint/?'+(lg==='ml'?'':'lg='+CAPS[lg]+'&')+'me='+encodeURIComponent(state.p.i)+'&miv='+state.iv.join('.');
   document.getElementById('stk-name').textContent=state.p.n+' '+me.ia+'/'+me.id+'/'+me.ih;
   const sr=document.getElementById('stk-rank');
-  sr.textContent='両すがた '+rkTxt(me);
+  sr.textContent=LGN[0]+' 両すがた '+rkTxt(me);
   sr.className=out? '' : medalCls(me.rank);
   sticky.style.display='flex'; document.body.classList.add('has-sticky');
-  lastShare='メテノ '+me.ia+'/'+me.id+'/'+me.ih+' スーパー コア'+me.g.rank+'位・りゅうせい'+me.mt.rank+'位(PL'+me.g.lv+'→'+me.mt.lv+')(最低個体値'+state.floor+')';
+  lastShare='メテノ '+me.ia+'/'+me.id+'/'+me.ih+' '+LGN[0]+' コア'+me.g.rank+'位・りゅうせい'+me.mt.rank+'位(PL'+me.g.lv+'→'+me.mt.lv+')(最低個体値'+state.floor+')';
   scheduleFamily();
 }
 
@@ -2347,8 +2367,9 @@ function syncLgAct(){
 }
 function setLeague(lg){
   // 両立・オールインワンは、点灯中にもう一度押すと解除してスーパーの一覧へ戻す(2026-11-28タダシさん指示)
-  state.both=(lg==='gu'||lg==='ga'||lg==='mn') && state.both!==lg ? lg : false;
-  if(lg==='gu'||lg==='ga'||lg==='mn') lg='gl';
+  state.both=(lg==='gu'||lg==='ga'||MN_LG[lg]) && state.both!==lg ? lg : false;
+  if(MN_LG[lg]) lg=MN_LG[lg];
+  else if(lg==='gu'||lg==='ga') lg='gl';
   state.league=lg;
   syncLgAct();
   updateSortAvail();

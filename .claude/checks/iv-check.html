@@ -79,6 +79,12 @@ f.onload = () => setTimeout(() => {
       return cp(met.a + iv[0], met.f + iv[1], met.h + iv[2], CPMS[(lv - 1) * 2]) !== want; })
       .map(([iv, L]) => `${iv.join('/')}PL${L}`);
     ok('メテノ りゅうせいのCP（実測15回）', mnBad.length ? 'ずれ ' + mnBad.join(' ') : '15/15', '15/15');
+    // ハイパー（CP2500）3回・マスター（制限なし）1回もタダシさんの実測（2026-12-08）
+    const MN2 = [[[1,15,12],17,2500,1033],[[0,9,12],13,2500,514],[[0,15,10],14,2500,826],[[1,15,12],17,null,682]];
+    const mn2Bad = MN2.filter(([iv, L, cap, want]) => { const lv = W.miniorMeteorLv(iv[0], iv[1], iv[2], L, cap);
+      return cp(met.a + iv[0], met.f + iv[1], met.h + iv[2], CPMS[(lv - 1) * 2]) !== want; })
+      .map(([iv, L, cap]) => `${iv.join('/')}PL${L}(${cap || '制限なし'})`);
+    ok('メテノ ハイパー・マスターのりゅうせいのCP（実測4回）', mn2Bad.length ? 'ずれ ' + mn2Bad.join(' ') : '4/4', '4/4');
     E('state.cap=50; state.floor=0');
     const mr = W.miniorRows(), m300 = mr.find(r => r.ia === 3 && r.id === 6 && r.ih === 0);
     ok('メテノ 3/6/0 の一覧の行（コアはスーパー上限・HPはコアのまま）', `PL${m300.g.lv}→${m300.mt.lv} HP${m300.mt.hp}`, 'PL26→51 HP105');
