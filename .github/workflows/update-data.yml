@@ -156,7 +156,11 @@ jobs:
           # 「保存していない変更がある」で失敗しないよう --autostash を付ける。直したことの控え（gm_priority.json）も
           # 公開していないので保存しない（公開した日のお知らせからその直しが消えないように）
           if [ "${{ steps.inspect.outputs.stop }}" = "1" ]; then git checkout -- .github/gm_priority.json 2>/dev/null || true; fi
-          git add .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/inspect_report.md .github/season_auto.json .github/auto_names.json .github/gm_priority.json .github/gbl_cups.json
+          # 点検に通った回は、お知らせの「前回送った点検の結果」の控えを消す（次にまた止まったとき、同じ中身でも1回は知らせるため。notify.py の INSPECT）
+          if [ "${{ steps.inspect.outputs.stop }}" != "1" ]; then
+            python3 -c "import json;p='.github/notify_state.json';s=json.load(open(p,encoding='utf-8'));s.pop('inspect',None);json.dump(s,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1,sort_keys=True)" || true
+          fi
+          git add .github/notify_state.json .github/official_news.json .github/gm_source.json .github/source_diff.json .github/ledger.json .github/reflect_report.json .github/mega_auto.json .github/inspect_report.json .github/inspect_report.md .github/season_auto.json .github/auto_names.json .github/gm_priority.json .github/gbl_cups.json
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"

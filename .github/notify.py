@@ -26,6 +26,9 @@ MAX_LEN = 70
 REPEAT = ('確定わざ構成の見直し候補', '内訳', '食い違', '人の確認がまだ')
 # 毎朝同じ知らせが並びがちな節: 前回の回に出していない項目だけ出す（全部出し済みなら節ごと出さない・2026-12-08タダシさん指摘）
 NEW_ONLY = ('ゲーム内データ',)
+# データの自動点検の結果: 前回送った中身と同じなら出さない（止めたままの日は1日2〜3回の自動更新のたびに同じ「止める」を送っていた・2026-12-08）。
+# 種類（data／meta）をまたいで1つの控え。点検の節が無い回（公開できた回）は控えを消す＝次にまた止まったら1回知らせる
+INSPECT = 'データの自動点検'
 # 送らなくてよい節
 DROP = ('データ更新の内容', '環境リストの更新結果')
 
@@ -66,7 +69,14 @@ def main():
     try: state = json.load(open(STATE, encoding='utf-8'))
     except Exception: state = {}
     body, last_parent = [], None
-    for title, items in sections(md):
+    secs = sections(md)
+    if not any(INSPECT in t for t, _ in secs):
+        state.pop('inspect', None)
+    for title, items in secs:
+        if INSPECT in title:
+            h = hashlib.sha1('\n'.join(items).encode()).hexdigest()[:12]
+            if state.get('inspect') == h: continue
+            state['inspect'] = h
         rep = next((r for r in REPEAT if r in title), None)
         if rep:
             key = f'{kind}:{rep}'
