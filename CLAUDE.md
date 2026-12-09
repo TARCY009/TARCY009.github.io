@@ -70,6 +70,7 @@
 
 **`assets/pageheader.css` の1行 `:root{--gonavi-mode:…}`** が全ツールの切り替え。**2026-11-17から compact（案4）＝`:root{--gonavi-mode:compact;--intro-show:none;--intro1-show:block}`**（タダシさん決定）:
 - **タイトルの下は短い1文 `<p class="intro1">`**（各ページの `.intro` の直前・GBL系は gbl-app.js の `#intro1`。文言は `.claude/drafts/compact-intros.md` の表）。**説明の文章なので１桁の数字は全角**
+- **⚠ 2026-12-09から、タイトルの下に文章を出さない**（タダシさん決定・アドセンスを諦めたため）: `--intro1-show:none;--intro1-move:1` で、`home.js` の `helpAccordion` が1文も「使い方」のいちばん上の箱へ移す（3文の紹介文の前）。**文章はHTMLに残す**（検索で何のツールか伝えるため）。元に戻すときは `--intro1-show:block;--intro1-move:0`
 - **3文の紹介文 `.intro` は `home.js` の `helpAccordion` が「使い方」のいちばん上へ移す**（最初の見出しが「このツールで(わかる|分かる|できる)こと」ならその箱の先頭・無ければ「このツールでわかること」の箱を作る）
 - **「使い方」は h4 の見出しごとに開く箱（`.hacc`）で、最初は全部閉じる**。「使い方」のボタン自体は開いたまま（旧 `closeHelpIfPost` は廃止）。見た目は pageheader.css の `.hacc`
 - **新しいツールも `<p class="intro1">` と `<p class="intro">` の両方を書き、使い方は h4 の見出しで区切る**

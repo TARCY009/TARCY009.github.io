@@ -221,6 +221,11 @@
         return box;
       }
       var kids = [].slice.call(body.childNodes), out = [], lead = [], cur = null, curNodes = [];
+      // --intro1-move が 1 なら、タイトルの下の1文（.intro1）も先頭へ移す（2026-12-09・header の外に出るので見える）
+      var mv1 = '';
+      try { mv1 = getComputedStyle(document.documentElement).getPropertyValue('--intro1-move').trim(); } catch (e) {}
+      var intro1 = mv1 === '1' && document.querySelector('header .intro1');
+      if (intro1) lead.push(intro1);
       var intro = document.querySelector('header .intro');
       if (intro) lead.push(intro);
       kids.forEach(function (n) {

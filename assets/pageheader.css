@@ -57,8 +57,10 @@ header h1::before{content:'';display:inline-block;vertical-align:-.13em;flex:0 0
    compact＝タイトルの下は短い1文（.intro1）だけ。3文の紹介文は「使い方」のいちばん上へ移し、「使い方」は見出しごとに開く箱で最初は全部閉じる（home.js が --gonavi-mode を読む）
    full   のときは .intro1 を出さない（--intro1-show）
    どちらでも文章はHTMLに残り、開閉ボタンでいつでも読める。
-   ⚠ 隠すのは display だけ。文字色・画面の外・文字サイズ0・透明度0で隠さない */
-:root{--gonavi-mode:compact;--intro-show:none;--intro1-show:block}
+   ⚠ 隠すのは display だけ。文字色・画面の外・文字サイズ0・透明度0で隠さない
+   --intro1-move:1 ＝タイトルの下の1文も「使い方」のいちばん上の箱へ移す（2026-12-09タダシさん決定・タイトルの下に文章を出さない）。
+   元に戻すときは --intro1-show:block;--intro1-move:0 にする（タイトルの下に1文を出す 2026-11-17〜12-09 の形） */
+:root{--gonavi-mode:compact;--intro-show:none;--intro1-show:none;--intro1-move:1}
 :root.explain{--intro-show:block}
 
 /* ===== タイトルのすぐ下の紹介文（全ツール共通） =====
