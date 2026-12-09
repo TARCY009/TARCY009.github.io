@@ -86,3 +86,12 @@ article .card b{color:var(--ink)}
 figure.shot{margin:14px 0 16px}
 figure.shot img{display:block;width:100%;max-width:390px;height:auto;margin:0 auto;border-radius:12px;border:1px solid var(--hair)}
 figure.shot figcaption{margin-top:7px;font-size:.76rem;line-height:1.7;color:var(--sub);text-align:center}
+
+/* 広告（アフィリエイト）を含む記事の表示と商品の枠（2026-11-17） */
+.prnote{margin:0 0 14px;padding:9px 13px;border:1px solid var(--hair);border-radius:10px;
+  font-size:.76rem;color:var(--sub);line-height:1.7}
+.prnote::before{content:"PR";display:inline-block;margin-right:8px;padding:0 6px;border:1px solid var(--sub);
+  border-radius:4px;font-size:.68rem;font-weight:800;letter-spacing:.06em;line-height:1.5}
+.pitems{display:grid;gap:10px;margin:0 0 14px}
+.pitem{padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:.86rem}
+.pitem.pending{color:var(--sub);text-align:center;border-style:dashed}

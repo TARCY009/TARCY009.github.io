@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://gonavi.jp/</loc><lastmod>2026-11-16</lastmod><priority>1.0</priority></url>
-  <url><loc>https://gonavi.jp/dps/</loc><lastmod>2026-11-14</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/raid/</loc><lastmod>2026-11-14</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/type-dps/</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/max-battle/</loc><lastmod>2026-11-12</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/max-type/</loc><lastmod>2026-10-14</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/max-type/tank/</loc><lastmod>2026-10-14</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/gym-attack/</loc><lastmod>2026-11-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/gym-defense/</loc><lastmod>2026-10-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/gbl/</loc><lastmod>2026-10-31</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/battlelog/</loc><lastmod>2026-10-31</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/breakpoint/</loc><lastmod>2026-10-31</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/rocket/</loc><lastmod>2026-10-23</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/rocket/type/</loc><lastmod>2026-10-23</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/iv-checker/</loc><lastmod>2026-11-08</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/pokedex/</loc><lastmod>2026-10-31</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/move-dex/</loc><lastmod>2026-10-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/bulk/</loc><lastmod>2026-10-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/scp/</loc><lastmod>2026-11-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/scp/hyper/</loc><lastmod>2026-11-11</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/box/</loc><lastmod>2026-11-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://gonavi.jp/about/</loc><lastmod>2026-11-16</lastmod><priority>0.3</priority></url>
+  <url><loc>https://gonavi.jp/dps/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/raid/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/type-dps/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/max-battle/</loc><lastmod>2026-11-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/max-type/</loc><lastmod>2026-11-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/max-type/tank/</loc><lastmod>2026-11-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/gym-attack/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/gym-defense/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/gbl/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/battlelog/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/breakpoint/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/rocket/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/rocket/type/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/iv-checker/</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/pokedex/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/move-dex/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/bulk/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/scp/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/scp/hyper/</loc><lastmod>2026-11-17</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/box/</loc><lastmod>2026-11-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/about/</loc><lastmod>2026-12-07</lastmod><priority>0.3</priority></url>
   <url><loc>https://gonavi.jp/privacy/</loc><lastmod>2026-09-22</lastmod><priority>0.3</priority></url>
   <url><loc>https://gonavi.jp/contact/</loc><lastmod>2026-09-22</lastmod><priority>0.3</priority></url>
   <url><loc>https://gonavi.jp/guide/</loc><lastmod>2026-09-23</lastmod><priority>0.3</priority></url>
@@ -49,4 +49,5 @@
   <url><loc>https://gonavi.jp/guide/showdown/</loc><lastmod>2026-09-23</lastmod><priority>0.8</priority></url>
   <url><loc>https://gonavi.jp/guide/iv-checker-howto/</loc><lastmod>2026-09-22</lastmod><priority>0.8</priority></url>
   <url><loc>https://gonavi.jp/guide/rocket-basics/</loc><lastmod>2026-09-22</lastmod><priority>0.8</priority></url>
+  <url><loc>https://gonavi.jp/guide/phone-gear/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
 </urlset>
