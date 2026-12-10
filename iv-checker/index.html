@@ -1093,7 +1093,7 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
       M・C は、その個体のりゅうせい・コアのそれぞれが、そのリーグのCP上限に収まるいちばん高いPLです（CPは切り捨てる前の値で判定・PL55まで）。PL55でも上限に届かない姿は、上限が無いものとして計算します。そのあと、りゅうせいのCPがリーグの上限を超える間は、PLを0.5ずつ下げます。</li>
     <li>この式のため、コアをそのリーグの上限まで強化すると、りゅうせいもその個体の上限のPLになります（最大PL55）。マスターリーグはどちらも上限が無いので、りゅうせいのPLはコアとほとんど同じです。</li>
     <li>姿が変わるときの演出（2.5秒）のあいだも、バトルの残り時間と交代のクールタイムは進みます。</li>
-    <li>メテノを選ぶと出る<b>コア＋りゅうせい</b>（スーパー・ハイパー・マスター）を押すと、コアとりゅうせいの強さを合わせた順位の一覧が出ます。コア・りゅうせいそれぞれの順位も横に並べます。<b>100位以内</b>にすると、コア・りゅうせいとも100位以内の個体だけを残します。メテノ（りゅうせい）を選んだときも、ボックスの姿のコアに切り替えてこの一覧を出します。</li>
+    <li>メテノを選ぶと出る<b>コア＋りゅうせい</b>（スーパー・ハイパー・マスター）を押すと、コアとりゅうせいの強さを合わせた順位の一覧が出ます。コア・りゅうせいそれぞれの順位も横に並べます。メテノ（りゅうせい）を選んだときも、ボックスの姿のコアに切り替えてこの一覧を出します。</li>
     <li><b>合わせた強さ</b> ＝ HP ×（りゅうせいの攻撃×防御 ＋ コアの攻撃×防御）÷ ２。HPが半分になるまではりゅうせい、そこからはコアで戦うので、両方の強さを半分ずつ足しています。「SCP」の表示の「合わせた」は、この数をふつうのSCPと同じ形（２/３乗÷10・切り捨て）にしたものです。</li>
     <li>りゅうせいのSCPも、HPはコアのままで計算しています。そのため、りゅうせいを１匹の別のポケモンとして見たときのSCPより低くなります。</li>
   </ul>
@@ -1334,16 +1334,8 @@ function miniorRows(lg){
   rows.forEach((o,i)=>{ if(prev && spEq(prev.cb,o.cb)) o.rank=pr; else { o.rank=i+1; prev=o; pr=i+1; } });
   return miniorCache[key]=rows;
 }
-// 「100位以内」＝コア・りゅうせいとも◯位以内の個体だけ、合わせた点数の順に残す(無ければ100ずつ広げる)。キャッシュは書き換えない
-function narrowMinior(rows){
-  if(!state.nar || !rows.length) return {rows, n:0};
-  let n=NAR_STEP, f=[];
-  while(!(f=rows.filter(r=>Math.max(r.g.rank, r.mt.rank)<=n)).length) n+=NAR_STEP;
-  f=f.map(r=>Object.assign({}, r));
-  let prev=null, pr=0;
-  f.forEach((o,i)=>{ if(prev && spEq(prev.cb,o.cb)) o.rank=pr; else { o.rank=i+1; prev=o; pr=i+1; } });
-  return {rows:f, n};
-}
+// メテノの一覧に「100位以内」の絞り込みは無い(2026-12-11タダシさん指示)。合わせた強さで並べるので、
+// 片方の姿だけ強い個体を外す必要が無くなった。コア・りゅうせいそれぞれの順位は一覧の列で見られる
 
 function findRank(rows,iv){
   return rows.findIndex(r=>r.ia===iv[0]&&r.id===iv[1]&&r.ih===iv[2]);
@@ -1446,7 +1438,7 @@ function render(){
     let cur=null;
     Object.keys(MN_LG).forEach(key=>{
       const lg=MN_LG[key], full=miniorRows(lg), fIdx=belowFloor? -1 : findRank(full, state.iv);
-      const nr=narrowMinior(full), bIdx=fIdx<0? -1 : findRank(nr.rows, state.iv);
+      const nr={rows:full, n:0}, bIdx=fIdx;
       const el=document.getElementById('lgr-'+key);
       if(bIdx>=0){ const r=nr.rows[bIdx].rank; el.innerHTML=r+'<span class="u">位</span>'; el.className='lgc-r '+medalCls(r); }
       else if(fIdx>=0){ el.textContent='圏外'; el.className='lgc-r'; }
@@ -1581,7 +1573,6 @@ function renderBoth(B, belowFloor, pool, ai){
   document.getElementById('narmode').style.display='';
   document.getElementById('narall').classList.toggle('act', !state.nar);
   document.getElementById('nar100').classList.toggle('act', !!state.nar);
-  document.getElementById('narall').textContent='SCP比順';   // メテノの一覧(総合順)から戻ったとき
   const nn=document.getElementById('narnote');
   nn.style.display= state.nar? '' : 'none';
   nn.innerHTML= !state.nar? '' : n>NAR_STEP
@@ -1665,16 +1656,8 @@ function renderMinior(B, belowFloor, pool, lg){
   const en=document.getElementById('evonote');
   en.style.display= view==='stat'? 'block' : 'none';
   en.textContent='実数値：上＝コア／下＝バトル開始時のりゅうせい（HPはどちらも同じ）';
-  document.getElementById('narmode').style.display='';
-  const na=document.getElementById('narall');
-  na.textContent='総合順';
-  na.classList.toggle('act', !state.nar);
-  document.getElementById('nar100').classList.toggle('act', !!state.nar);
-  const nn=document.getElementById('narnote');
-  nn.style.display= state.nar? '' : 'none';
-  nn.innerHTML= !state.nar? '' : (n>NAR_STEP
-    ? 'コア・りゅうせいとも100位以内の個体が無いため、両方<b>'+n+'位以内</b>の'+rows.length+'通りを、両方の強さを合わせた順に並べています'
-    : 'コア・りゅうせいとも100位以内の'+rows.length+'通りを、両方の強さを合わせた順に並べています');
+  document.getElementById('narmode').style.display='none';   // 絞り込みは無い(全部を合わせた強さの順で見せる)
+  document.getElementById('narnote').style.display='none';
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add('both'); });
   const TWO='';
   const thTail= view==='scp'
@@ -1690,11 +1673,11 @@ function renderMinior(B, belowFloor, pool, lg){
     '<th title="コアの姿の'+LGN[0]+'リーグ（'+LGN[1]+'）での順位です。ボックスではコアの姿なので、CP制限はコアで判定されます">コア</th>'+
     '<th title="'+LGN[0]+'リーグのバトル開始時の、りゅうせいの姿の順位です。攻撃・防御はりゅうせいのPL、HPはコアのままで計算します">りゅうせい</th>'+
     '<th title="コアを'+LGN[0]+'の上限まで強化したときのPLと、そのときのバトル開始時のりゅうせいのPLです">PL<small class="pct">コア→りゅうせい</small></th>');
-  const listKey=[state.p.i,'mn',lg,state.cap,state.floor,state.nar?1:0].join('|');
+  const listKey=[state.p.i,'mn',lg,state.cap,state.floor].join('|');
   if(listKey!==state.listKey){ state.listKey=listKey; state.showN=10; }
   const stEl=document.getElementById('lgtstats');
   document.getElementById('lvnote').textContent='';
-  const lbl=LGN[0]+' コア＋りゅうせい'+(state.nar? '・両方'+n+'位以内' : '');
+  const lbl=LGN[0]+' コア＋りゅうせい';
   if(fIdx<0 || !rows.length){
     if(stEl) stEl.innerHTML='<span class="lgterr">'+(belowFloor? '入力個体値がこの入手方法の最低値('+state.floor+')未満です' : 'この個体はリーグCP制限を満たせません')+'</span>';
     document.getElementById('top10').innerHTML='';
