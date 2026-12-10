@@ -176,6 +176,10 @@ label.sec{display:block;font-size:.72rem;font-weight:700;color:var(--sub);letter
 .lgts{display:inline-flex;align-items:baseline;gap:3px}
 .lgts i{font-style:normal;font-size:.6rem;color:var(--sub);font-weight:700;letter-spacing:.05em}
 .lgts b{font-size:.98rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* メテノの「コア＋りゅうせい」: 名前の下はコアとりゅうせいの2行・一覧の実数値は上コア／下りゅうせい(2026-12-10) */
+.lgts.mnrow{flex-basis:100%;justify-content:center;gap:10px}
+.lgts .mnnm{font-size:.68rem;color:var(--ink);opacity:.85;min-width:4.6em;text-align:right}
+td.mn2{line-height:1.25} td.mn2 small{display:block;font-size:.85em;color:var(--sub)}
 .lgterr{font-size:.7rem;color:var(--warn);font-weight:700}
 /* 枠の右上の「図鑑」ボタン(2026-09-13タダシさん指示): 選んだポケモンのステータス図鑑を開く。
    名前は中央ぞろえなので、ボタンがあるときは名前の左右に同じ幅の余白を取って重ならないようにする */
@@ -970,6 +974,7 @@ table.evo th:nth-child(7),table.evo td:nth-child(7){width:10%;padding-right:9px}
       <!-- 表示の3択(排他・2026-09-16テスター#17): 標準＝CP/SCP/アメXL ／ 実数値＝攻撃/防御/HP(列を差し替える＝6列のままスマホでも崩れない) ／ 進化前CP -->
       <div class="tblmode" id="tblmode">
         <button id="stdbtn" class="evb act" title="CP・SCP・アメXLの列で見ます">標準</button>
+        <button id="scpbtn" class="evb" style="display:none" title="コアとりゅうせいのSCPと、バトル開始時のCPを見ます">SCP</button>
         <button id="statbtn" class="evb" title="CP・SCP・アメXLの代わりに、そのPLでの攻撃・防御・HPの実数値を見ます。攻撃はSPアタックの同時発動（攻撃実数値が高いほうが先）の判定に、攻撃・防御はブレイクポイントの計算に使えます">実数値</button>
         <button id="evobtn" class="evb" style="display:none" title="進化する前の姿を同じPL・同じ個体値にしたときのCPを一覧に足します。ゲーム画面ではPLを確認できないため、進化前のいまのCPがこの値を超えていなければ、進化させてもCP制限に収まるという確認に使えます">進化前CP</button>
       </div>
@@ -1437,6 +1442,8 @@ function render(){
   document.getElementById('narmode').style.display='none';
   document.getElementById('narnote').style.display='none';
   document.getElementById('tblmode').style.display='';
+  document.getElementById('scpbtn').style.display='none';
+  state.scpCol=false;
   syncEvoUi();
 
   // --- 選択リーグの詳細 ---
@@ -1630,7 +1637,17 @@ function renderMinior(B, belowFloor, pool, lg){
   const LGN={gl:['スーパー','CP1500以下'],ul:['ハイパー','CP2500以下'],ml:['マスター','CP制限なし']}[lg];
   const sticky=document.getElementById('sticky');
   document.getElementById('result').style.display='block';
-  ['tblmode','evorow','evonote'].forEach(id=>document.getElementById(id).style.display='none');
+  ['evorow','evobtn'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('tblmode').style.display='';
+  document.getElementById('scpbtn').style.display='';
+  const view=state.scpCol? 'scp' : state.statCol? 'stat' : 'std';
+  document.getElementById('stdbtn').classList.toggle('act', view==='std');
+  document.getElementById('scpbtn').classList.toggle('act', view==='scp');
+  document.getElementById('statbtn').classList.toggle('act', view==='stat');
+  document.getElementById('statbtn').classList.add('end');
+  const en=document.getElementById('evonote');
+  en.style.display= view==='stat'? 'block' : 'none';
+  en.textContent='実数値：上＝コア／下＝バトル開始時のりゅうせい（HPはどちらも同じ）';
   document.getElementById('narmode').style.display='';
   const na=document.getElementById('narall');
   na.textContent='コア順';
@@ -1642,10 +1659,20 @@ function renderMinior(B, belowFloor, pool, lg){
     ? 'コア・りゅうせいとも100位以内の個体が無いため、両方<b>'+n+'位以内</b>の'+rows.length+'通りをコアの順位の順に並べています'
     : 'コア・りゅうせいとも100位以内の'+rows.length+'通りを、コアの順位の順に並べています');
   ['rktbl','metbl'].forEach(id=>{ const t=document.getElementById(id); t.classList.remove('evo','both','aio'); t.classList.add('both'); });
-  document.getElementById('thd').innerHTML='<th>順位</th><th title="攻撃／防御／HPの個体値の組み合わせです">個体値</th>'+
+  const TWO='';
+  const thTail= view==='scp'
+    ? '<th title="コアの姿の'+LGN[0]+'リーグでのSCPです">SCP<small class="pct">コア</small></th>'+
+      '<th title="バトル開始時のりゅうせいの姿のSCPです（攻撃・防御はりゅうせいのPL、HPはコアのまま）">SCP<small class="pct">りゅうせい</small></th>'+
+      '<th title="コアを'+LGN[0]+'の上限まで強化したときのCPと、そのときのバトル開始時のりゅうせいのCPです">CP<small class="pct">コア→りゅうせい</small></th>'
+    : view==='stat'
+    ? '<th title="攻撃の実数値です（上＝コア・下＝バトル開始時のりゅうせい）">攻撃'+TWO+'</th>'+
+      '<th title="防御の実数値です（上＝コア・下＝バトル開始時のりゅうせい）">防御'+TWO+'</th>'+
+      '<th title="HPの実数値です。りゅうせいになってもHPはコアのままです">HP</th>'
+    : null;
+  document.getElementById('thd').innerHTML='<th>順位</th><th title="攻撃／防御／HPの個体値の組み合わせです">個体値</th>'+(thTail ||
     '<th title="コアの姿の'+LGN[0]+'リーグ（'+LGN[1]+'）での順位です。ボックスではコアの姿なので、CP制限はコアで判定されます">コア</th>'+
     '<th title="'+LGN[0]+'リーグのバトル開始時の、りゅうせいの姿の順位です。攻撃・防御はりゅうせいのPL、HPはコアのままで計算します">りゅうせい</th>'+
-    '<th title="コアを'+LGN[0]+'の上限まで強化したときのPLと、そのときのバトル開始時のりゅうせいのPLです">PL<small class="pct">コア→りゅうせい</small></th>';
+    '<th title="コアを'+LGN[0]+'の上限まで強化したときのPLと、そのときのバトル開始時のりゅうせいのPLです">PL<small class="pct">コア→りゅうせい</small></th>');
   const listKey=[state.p.i,'mn',lg,state.cap,state.floor,state.nar?1:0].join('|');
   if(listKey!==state.listKey){ state.listKey=listKey; state.showN=10; }
   const stEl=document.getElementById('lgtstats');
@@ -1662,8 +1689,13 @@ function renderMinior(B, belowFloor, pool, lg){
   }
   const out=idx<0, me=out? full[fIdx] : rows[idx];
   const rkTxt=r=>(out && r===me)? '圏外' : r.rank+'位';
-  if(stEl) stEl.innerHTML='<span class="lgts"><i>コアCP</i><b>'+me.g.cp+'</b></span><span class="lgts"><i>りゅうせいCP</i><b>'+me.mt.cp+'</b></span>';
-  const line=r=>'<td><span class="rkc">'+rkTxt(r)+'</span></td><td>'+r.ia+'/'+r.id+'/'+r.ih+'</td><td>'+r.g.rank+'位</td><td>'+r.mt.rank+'位</td><td>'+r.g.lv+'→'+r.mt.lv+'</td>';
+  const chips=(nm,lv,c,sp)=>'<span class="lgts mnrow"><i class="mnnm">'+nm+'</i><span class="lgts"><i>PL</i><b>'+lv+'</b></span><span class="lgts"><i>CP</i><b>'+c+'</b></span><span class="lgts"><i>SCP</i><b>'+scp(sp)+'</b></span></span>';
+  if(stEl) stEl.innerHTML=chips('コア', me.g.lv, me.g.cp, me.g.sp)+chips('りゅうせい', me.mt.lv, me.mt.cp, me.mt.sp);
+  const two=(a,b)=>'<td class="mn2">'+a+'<small>'+b+'</small></td>';
+  const tail=r=> view==='scp'? '<td>'+scp(r.g.sp)+'</td><td>'+scp(r.mt.sp)+'</td><td>'+r.g.cp+'→'+r.mt.cp+'</td>'
+    : view==='stat'? two(r.g.at.toFixed(1), r.mt.at.toFixed(1))+two(r.g.df.toFixed(1), r.mt.df.toFixed(1))+'<td>'+r.g.hp+'</td>'
+    : '<td>'+r.g.rank+'位</td><td>'+r.mt.rank+'位</td><td>'+r.g.lv+'→'+r.mt.lv+'</td>';
+  const line=r=>'<td><span class="rkc">'+rkTxt(r)+'</span></td><td>'+r.ia+'/'+r.id+'/'+r.ih+'</td>'+tail(r);
   const showN=Math.min(state.showN, rows.length);
   document.getElementById('top10').innerHTML=rows.slice(0,showN).map((r,i)=>'<tr'+(i===idx?' class="me"':'')+'>'+line(r)+'</tr>').join('');
   setTopLabel(showN, lbl);
@@ -2413,12 +2445,16 @@ document.getElementById('evobtn').addEventListener('click',()=>{
   state.evoCol=true; state.statCol=false;
   syncEvoUi(); render();
 });
+document.getElementById('scpbtn').addEventListener('click',()=>{
+  state.evoCol=false; state.statCol=false; state.scpCol=true;
+  render();
+});
 document.getElementById('stdbtn').addEventListener('click',()=>{
-  state.evoCol=false; state.statCol=false;
+  state.evoCol=false; state.statCol=false; state.scpCol=false;
   syncEvoUi(); render();
 });
 document.getElementById('statbtn').addEventListener('click',()=>{
-  state.evoCol=false; state.statCol=true;
+  state.evoCol=false; state.statCol=true; state.scpCol=false;
   syncEvoUi(); render();
 });
 // 2役・3役の「平均順｜全リーグ100位以内」(端末には保存しない)
