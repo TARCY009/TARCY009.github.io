@@ -1021,6 +1021,7 @@ function rkSpc(res) {
       if (e && e.full !== undefined)
         n += i === 0 ? RK_SP_TURNS.me : (e.shielded ? RK_SP_TURNS.foeShd : RK_SP_TURNS.foe);
     }
+    n += mnRowN(r) * MN_FX_TURNS;   // メテノの姿が変わる演出(2.5秒)
     a[tn] = n;
   });
   return a;
@@ -6323,6 +6324,7 @@ function rbRender(body, bt, picks, foes, extra) {
       //    ターン終わりの状態だけで塗ると**両方のHPバーが一度に減って**しまい、カットインの順番と食い違う
       const rowAt = new Map();
       for (const r of subs) {
+        spSeen += mnRowN(r) * MN_FX_TURNS;   // メテノの姿が変わる演出(2.5秒)
         for (let i = 0; i < 2; i++) {
           const e = r.ev[i];
           if (!e) continue;
@@ -7889,6 +7891,11 @@ const GB_SWAP_CD = 90;        // 交代のクールタイム45秒(90ターン)
 // 演出まで含めた1発ぶんとして、外部シミュレーターと同じ10秒を採る(タダシさん選択)。
 // **ロケット団戦には適用しない**(今年のアプデでSPの発動がGBLより速くなったため。実測待ち)
 const GB_SP_TURNS = 20;
+// メテノの姿が変わる演出(りゅうせい→コア)も、バトルのタイマーは止まらない(2026-12-10タダシさん指示)。
+// ゲーム内公開データ ibfc の animationDurationTurns = 5(2.5秒)。SPと同じく時計(制限時間・交代のクールタイム)だけ進め、
+// ターン・ダメージ・ゲージは変えない。GBLは「SPの発数」で時計を数えるので、5ターン＝SP 0.25発ぶんとして足す
+const MN_FX_TURNS = 5;
+const mnRowN = r => r && r.mnTo ? (r.mnTo[0] ? 1 : 0) + (r.mnTo[1] ? 1 : 0) : 0;
 // 決断に答えたあとに置く「間」(ms・2026-09-07タダシさん指示)。
 // すぐ動き出すと、あいてのSPに合わせて交代する(交代受け)構えが取れない。速さの設定で割る
 const GB_ANS_HOLD = 900;
@@ -7900,6 +7907,7 @@ function gbSpc(res) {
     const tn = r.tn === '-' ? Math.max(0, a.length - 1) : r.tn;
     while (a.length <= tn) a.push(n);
     for (let i = 0; i < 2; i++) if (r.ev[i] && r.ev[i].full !== undefined) n++;
+    n += mnRowN(r) * MN_FX_TURNS / GB_SP_TURNS;   // メテノの姿が変わる演出
     a[tn] = n;
   });
   return a;
@@ -11661,6 +11669,7 @@ function gbRender(body, bt, picks, foes) {
       //    ターン終わりの状態だけで塗ると**両方のHPバーが一度に減って**しまい、カットインの順番と食い違う
       const rowAt = new Map();
       for (const r of subs) {
+        spSeen += mnRowN(r) * MN_FX_TURNS / GB_SP_TURNS;   // メテノの姿が変わる演出(2.5秒)
         for (let i = 0; i < 2; i++) {
           const e = r.ev[i];
           if (!e) continue;
