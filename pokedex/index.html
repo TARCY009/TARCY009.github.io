@@ -143,6 +143,8 @@ h1{font-size:1.45rem;letter-spacing:.02em}
 .scpseg .sl small{color:#6b9aff}
 .scpseg .hl small{color:#ffd54a}
 .scpseg .ml small{color:#c9a7ff}
+.scpseg .c .real{display:block;font-style:normal;font-size:.62rem;font-weight:800;color:#ff9a6b;line-height:1.3;margin-top:1px}
+:root.light .scpseg .c .real{color:#c2410c}
 :root.light .scpseg .sl small{color:#2a52b8}
 :root.light .scpseg .hl small{color:#a8760a}
 :root.light .scpseg .ml small{color:#7a3cc4}
@@ -836,6 +838,29 @@ function maxScp(e,cap){
   }
   return best;   // 0なら上限に収まる個体がいない
 }
+// メテノ(りゅうせい)の「実戦」のSCP(2026-12-10タダシさん指示・個体値チェッカーの「コア＋りゅうせい」と同じ決まり)。
+// ボックスはコア(CP制限はコアで判定)。バトル開始時のりゅうせいは、攻撃・防御だけPLが上がり、HPはコアのまま。
+// りゅうせいのPL ＝ 1＋floor(2×(M−1)×L÷C)÷2(L＝コアのPL、M・C＝りゅうせい・コアが切り捨て前のCPで上限以下に収まる
+// いちばん高いPL・PL55まで・55でも収まらなければ80)、そのあとCPが上限を超える間は0.5ずつ下げる。
+// コアをそのリーグの上限(PL〜50・図鑑の最大SCPと同じ前提)まで強化したときの、りゅうせいのSCPの最大
+function realMeteorScp(cap){
+  const mt=PVP.pokemon.minior_meteor, co=PVP.pokemon.minior_core;
+  if(!mt||!co||!isFinite(cap))return 0;
+  const cm=l=>GO.cpm[String(l)];
+  const raw=(b,ia,id,ih,l)=>(b.a+ia)*Math.sqrt(b.df+id)*Math.sqrt(b.h+ih)*cm(l)*cm(l)/10;
+  const hi=(b,ia,id,ih)=>{ if(raw(b,ia,id,ih,55)<=cap)return 80; let l=55; while(l>1&&raw(b,ia,id,ih,l)>cap)l-=.5; return l; };
+  let best=0;
+  for(let ia=0;ia<=15;ia++)for(let id=0;id<=15;id++)for(let ih=0;ih<=15;ih++){
+    let L=50; while(L>1&&Math.max(10,Math.floor(raw(co,ia,id,ih,L)))>cap)L-=.5;
+    if(Math.max(10,Math.floor(raw(co,ia,id,ih,L)))>cap)continue;
+    let M=Math.min(1+Math.floor(2*(hi(mt,ia,id,ih)-1)*L/hi(co,ia,id,ih))/2, 55);
+    while(M>1&&Math.max(10,Math.floor(raw(mt,ia,id,ih,M)))>cap)M-=.5;
+    const H=Math.floor((co.h+ih)*cm(L));
+    const s=Math.floor(Math.pow((mt.a+ia)*cm(M)*(mt.df+id)*cm(M)*H,2/3)/10);
+    if(s>best)best=s;
+  }
+  return best;
+}
 // 受けるダメージ倍率(攻撃タイプごと)→ 倍率グループにまとめる
 function effGroups(ty){
   const idx=Object.fromEntries(GO.types.map((t,i)=>[t,i]));
@@ -872,10 +897,13 @@ function render(){
       }).join('')}
     </div>
     ${(()=>{const sl=maxScp(e,1500), hl=maxScp(e,2500), ml=maxScp(e,Infinity);
-      const cell=(cls,nm,v,tip)=>`<span class="c ${cls}" title="${v?tip:'PLや個体値の下限の関係で、このリーグのCP制限に収まる個体が存在しません'}"><small>${nm}</small><b>${v||'—'}</b></span>`;
+      // メテノ(りゅうせい)だけ、実際のバトルの値(HPはコアのまま)を数字の下に添える。マスターは同じ値になるので添えない
+      const met=e.pvp==='minior_meteor';
+      const real=cap=>{ if(!met||!isFinite(cap))return ''; const v=realMeteorScp(cap); return v?`<i class="real" title="実際のバトルでは、りゅうせいになってもHPはコアのままです。コアをこのリーグの上限まで強化したときの、バトル開始時のりゅうせいのSCPの最大です">実戦 ${v}</i>`:''; };
+      const cell=(cls,nm,v,tip,cap)=>`<span class="c ${cls}" title="${v?tip:'PLや個体値の下限の関係で、このリーグのCP制限に収まる個体が存在しません'}"><small>${nm}</small><b>${v||'—'}</b>${real(cap)}</span>`;
       return `<div class="scps"><span class="scphead" title="各リーグのCP制限に収まる個体値・PL(〜50)の組み合わせでいちばん高いSCP(PvP向けの総合力の目安)です">最大SCP</span><span class="scpseg">${
-        cell('sl','スーパー',sl,'スーパーリーグ(CP1500以下)に収まる個体値・PL(〜50)の組み合わせでいちばん高いSCPです')}${
-        cell('hl','ハイパー',hl,'ハイパーリーグ(CP2500以下)に収まる個体値・PL(〜50)の組み合わせでいちばん高いSCPです')}${
+        cell('sl','スーパー',sl,'スーパーリーグ(CP1500以下)に収まる個体値・PL(〜50)の組み合わせでいちばん高いSCPです',1500)}${
+        cell('hl','ハイパー',hl,'ハイパーリーグ(CP2500以下)に収まる個体値・PL(〜50)の組み合わせでいちばん高いSCPです',2500)}${
         cell('ml','マスター',ml,'マスターリーグ(CP制限なし)の理想個体(15/15/15・PL50)のSCPです')}</span></div>`;})()}`;
   // バーは幅0から実際の値まですっと伸ばす(動画映え。reduced-motionでは即座に出る)
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
