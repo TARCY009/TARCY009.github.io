@@ -4983,7 +4983,7 @@ function rbChoices(p, ctx) {
     ];
     // 与ダメージ(2026-09-15): その瞬間の両者の状態で、このあいてにいくつ入るか
     const dmgTag = (p.st0 && p.st1 && ctx.me && ctx.foe)
-      ? m => spDmgTag(m, spAtt(ctx.me, p.st0.b), spDfn(ctx.foe, p.st1.b), p.st1.hp, p.st1.sh)
+      ? m => spDmgTag(m, spAtt(ctx.me, p.st0.b, p.st0.hp), spDfn(ctx.foe, p.st1.b, p.st1.hp), p.st1.hp, p.st1.sh)
       : () => '';
     ctx.spList.forEach(id => {
       const m = D.moves[id];
@@ -6145,6 +6145,9 @@ function gulpCell(e) {
     e.gulp.dmg ? `<b class="dmg">-${e.gulp.dmg}</b>` : ''}${buffTag({ ...e.gulp.buff, target: 'self' })}</span>`;
   return h;
 }
+// メテノ: HPが半分を切ってりゅうせい→コアに変わった(エンジンの row.mnTo・2026-12-10)。その側の列に出す
+const MN_CHIP = '<span class="ev gulp mncore" title="HPが半分を切ったので、メテノがコアのすがたに変わりました（攻撃が上がり、防御が下がります）">☄コアのすがた</span>';
+function mnCell(r, i) { return r && r.mnTo && r.mnTo[i] ? MN_CHIP : ''; }
 // 場を離れたら元の姿に戻る(交代でリセット)。引き継ぎ状態からフォルムを落とす。
 // ・ウッウ: 咥えた獲物を落とす(咥え直しが必要)
 // ・ギルガルド: ブレードフォルムからシールドフォルムへ戻す(2026-09-19タダシさん報告で追加。
@@ -6372,8 +6375,8 @@ function rbRender(body, bt, picks, foes, extra) {
       for (const r of subs) {
         // 受ける側のキーを渡して「こうかばつぐん／いまひとつ」を出す
         const kOf = x => x && (x.key || (x.m && x.m.key));
-        const e0 = evCell(r.ev[0] ? [r.ev[0]] : [], kOf(foes[leg.foeIdx])) + shdCell(r.ev[1] ? [r.ev[1]] : []) + dgCell(r.ev[1] ? [r.ev[1]] : []) + waitCell(r, 0);
-        const e1 = evCell(r.ev[1] ? [r.ev[1]] : [], kOf(picks[leg.myIdx])) + shdCell(r.ev[0] ? [r.ev[0]] : []) + dgCell(r.ev[0] ? [r.ev[0]] : []) + waitCell(r, 1) + (first ? stallMark : '');
+        const e0 = evCell(r.ev[0] ? [r.ev[0]] : [], kOf(foes[leg.foeIdx])) + shdCell(r.ev[1] ? [r.ev[1]] : []) + dgCell(r.ev[1] ? [r.ev[1]] : []) + waitCell(r, 0) + mnCell(r, 0);
+        const e1 = evCell(r.ev[1] ? [r.ev[1]] : [], kOf(picks[leg.myIdx])) + shdCell(r.ev[0] ? [r.ev[0]] : []) + dgCell(r.ev[0] ? [r.ev[0]] : []) + waitCell(r, 1) + mnCell(r, 1) + (first ? stallMark : '');
         if (!e0 && !e1) continue;
         items.push({ gt, hf: hfPut(rowAt.get(r)), fx: fxOfRow(r, [kOf(picks[leg.myIdx]), kOf(foes[leg.foeIdx])]), snd: sndOfRow(r),
           html: `<div class="ft"><div class="c me">${e0}</div><i class="tn">${first ? gt : ''}</i><div class="c foe">${e1}</div></div>` });
@@ -9292,16 +9295,24 @@ function gbPoints(turns, ctx, dec) {
 // 出す数字は「防がれなければ」の値(あいてのシールドが残っていれば長押し説明でそう断る)。
 // あいての残りHP以上なら .ko(金)＝倒しきれる
 // spAtt = 攻める側の実数値(ギルガルドはSPをブレードの攻撃で撃つ・メガLvの倍率も側ごと)
-function spAtt(base, buffs) {
-  const s = PvpEngine.buildStats(D, base);
+// メテノ(コア)はHPが半分以上のあいだりゅうせいの攻撃・防御で戦う(エンジンの meteorStats と同じ・2026-12-10)。
+// hp を渡さなければ「場に出た直後」＝りゅうせいとみなす
+function mnForm(base, s, hp) {
+  if (!base || base.key !== 'minior_core' || base.statMult) return s;
+  if (hp != null && hp * 2 < s.hp) return s;
+  const ms = PvpEngine.meteorStats && PvpEngine.meteorStats(D, base);
+  return ms ? { ...s, atk: ms.atk, def: ms.def } : s;
+}
+function spAtt(base, buffs, hp) {
+  const s = mnForm(base, PvpEngine.buildStats(D, base), hp);
   if (base.key === 'aegislash_shield' && D.pokemon.aegislash_blade)
     s.atk = PvpEngine.buildStats(D, { ...base, key: 'aegislash_blade' }).atk;
   const o = { ...s, buffs: (buffs || [0, 0]).slice() };
   if (MEGA_MULT[base.megaLv]) o.megaMult = MEGA_MULT[base.megaLv];
   return o;
 }
-function spDfn(base, buffs) {
-  return { ...PvpEngine.buildStats(D, base), buffs: (buffs || [0, 0]).slice() };
+function spDfn(base, buffs, hp) {
+  return { ...mnForm(base, PvpEngine.buildStats(D, base), hp), buffs: (buffs || [0, 0]).slice() };
 }
 function spDmgTag(m, att, dfn, foeHp, foeSh) {
   if (!m || !att || !dfn || !m.e) return '';
@@ -9338,7 +9349,7 @@ function gbChoices(p, ctx) {
     const meE = ros && ros[s] && ctx.cur ? ros[s][ctx.cur[s]] : null;
     const foeE = ros && ros[oS] && ctx.cur ? ros[oS][ctx.cur[oS]] : null;
     const dmgTag = (stMe && stFoe && meE && meE.base && foeE && foeE.base)
-      ? m => spDmgTag(m, spAtt(meE.base, stMe.b), spDfn(foeE.base, stFoe.b), stFoe.hp, stFoe.sh)
+      ? m => spDmgTag(m, spAtt(meE.base, stMe.b, stMe.hp), spDfn(foeE.base, stFoe.b, stFoe.hp), stFoe.hp, stFoe.sh)
       : () => '';
     ctx.spList[s].forEach(id => {
       const m = D.moves[id];
@@ -11534,6 +11545,9 @@ function gbRender(body, bt, picks, foes) {
       // SPボタンの与ダメージ用(2026-09-15): 両者の実数値(能力変化はフレームの b0/b1 で毎回掛ける)
       att0: picks[leg.myIdx] && picks[leg.myIdx].base ? spAtt(picks[leg.myIdx].base) : null,
       def1: foes[leg.foeIdx] && foes[leg.foeIdx].base ? spDfn(foes[leg.foeIdx].base) : null,
+      // メテノ: HPが半分を切ったあと(コア)の実数値。フレームのHPで使い分ける
+      att0c: picks[leg.myIdx] && picks[leg.myIdx].base ? spAtt(picks[leg.myIdx].base, null, 0) : null,
+      def1c: foes[leg.foeIdx] && foes[leg.foeIdx].base ? spDfn(foes[leg.foeIdx].base, null, 0) : null,
       fast1: leg.foePol.fast,   // 「あいてのSPまで あと◯発」を出すのに使う
       swOk: leg.swOk || 0, fswOk: leg.fswOk || 0,
     };
@@ -11712,8 +11726,8 @@ function gbRender(body, bt, picks, foes) {
           items.push({ gt, html: `<div class="ft simul"><i class="tn">${first ? gt : ''}</i><i class="pmid">同時発動</i></div>` });
           first = false; simul = false;
         }
-        const e0 = evCell(r.ev[0] ? [r.ev[0]] : [], kFoe) + shdCell(r.ev[1] ? [r.ev[1]] : []) + dgCell(r.ev[1] ? [r.ev[1]] : []) + waitCell(r, 0);
-        const e1 = evCell(r.ev[1] ? [r.ev[1]] : [], kMe) + shdCell(r.ev[0] ? [r.ev[0]] : []) + dgCell(r.ev[0] ? [r.ev[0]] : []) + waitCell(r, 1);
+        const e0 = evCell(r.ev[0] ? [r.ev[0]] : [], kFoe) + shdCell(r.ev[1] ? [r.ev[1]] : []) + dgCell(r.ev[1] ? [r.ev[1]] : []) + waitCell(r, 0) + mnCell(r, 0);
+        const e1 = evCell(r.ev[1] ? [r.ev[1]] : [], kMe) + shdCell(r.ev[0] ? [r.ev[0]] : []) + dgCell(r.ev[0] ? [r.ev[0]] : []) + waitCell(r, 1) + mnCell(r, 1);
         if (!e0 && !e1) continue;
         // 交代受けが決まった瞬間の演出。**SPのカットインより先に**出す(2026-09-08タダシさん指示)。
         // 順番は「交代受け成功！ → SPのカットイン → 着弾でHPが減る」。
@@ -12073,7 +12087,8 @@ function gbRender(body, bt, picks, foes) {
       const live = RBV.started && !ended() && !(bt.pending && gt >= stop);
       // あいてのSPが来て「シールドを使うか」の窓が出ているあいだも、直前に点いていたSPボタンは押せる(予約・spQ)
       const shWin = spShWin(gt);
-      const att0 = f.meta.att0, def1 = f.meta.def1;
+      const att0 = f.hp0 != null && f.hp0 * 2 < f.meta.max0 ? f.meta.att0c : f.meta.att0;
+      const def1 = f.hp1 != null && f.hp1 * 2 < f.meta.max1 ? f.meta.def1c : f.meta.def1;
       // SPアタックが撃てるようになった合図（2026-09-21タダシさん指示・リアルタイムだけ）。
       // 点いた瞬間に1回だけ鳴らす。⚠ HUDは決断のたびに作り直されるので、点いているわざは RBV.rdyMem に覚える
       // （作り直しのたびに鳴り直さないように）。SP1本目＝低め・2本目＝高め
@@ -13540,7 +13555,7 @@ function render(res, L, R, matrix) {
   let cmpHtml = '';
   if (S[0].timing === 'sync' || S[1].timing === 'sync') {
     // 比べるのは素の攻撃実数値(シャドウの1.2倍と能力変化は入れない・エンジンの CMP と同じ・2026-09-22タダシさん確定)
-    const at = [L, R].map(c => PvpEngine.buildStats(D, c).atk / (c.shadow ? D.settings.shadowAtkMult : 1));
+    const at = [L, R].map(c => mnForm(c, PvpEngine.buildStats(D, c), c.startHpPct != null ? c.startHpPct / 100 * PvpEngine.buildStats(D, c).hp : null).atk / (c.shadow ? D.settings.shadowAtkMult : 1));
     const fst = at[0] >= at[1] ? 0 : 1;   // 攻撃の実数値が高いほうが先に当たる
     const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1);
     cmpHtml = at[0] === at[1]
@@ -13548,6 +13563,12 @@ function render(res, L, R, matrix) {
       : `<div class="cmpnote">同じターンに撃ち合ったときは <b>${res.final[fst].name}</b> のSPアタックが先に当たります
       （攻撃実数値 ${fmt1(at[fst])} ＞ ${fmt1(at[1 - fst])}。シャドウの補正と能力変化は先後に関係しません）</div>`;
   }
+  // メテノ(2026-12-10): りゅうせいで始まり、HPが半分を切るとコアになる。先後もコアになると入れ替わることがある
+  [L, R].forEach((c, i) => {
+    if (c.key !== 'minior_core' || c.statMult || (c.startHpPct != null && c.startHpPct < 50)) return;
+    const turned = res.rows.some(r => r.mnTo && r.mnTo[i]);
+    cmpHtml += `<div class="cmpnote">☄ ${res.final[i].name}は<b>りゅうせいのすがた</b>で戦い始め、HPが半分を切ると<b>コアのすがた</b>に変わります${turned ? '（このバトルでは途中でコアになりました）' : ''}。HPはコアのままです</div>`;
+  });
   // ロケット団戦は「いかに早く倒せるか」が大事なので、決着までの時間を必ず出す。
   // あいてのわざはランダムなので、全通り試した結果も添える
   let rkHtml = '';
@@ -13805,10 +13826,12 @@ function timelineTable(res, tlMode) {
     }
     const shieldRows = [[], []];   // その側がシールドを使った行
     const disguiseRows = [[], []];   // その側のばけのかわが発動した行
+    const mnRows = [[], []];   // その側のメテノがコアになった行(ターンの終わり)
     res.rows.forEach((row, idx) => {
       for (let i = 0; i < 2; i++) {
         if (row.ev[i] && row.ev[i].shielded) shieldRows[1 - i].push(idx);
         if (row.ev[i] && row.ev[i].disguised) disguiseRows[1 - i].push(idx);
+        if (row.mnTo && row.mnTo[i]) mnRows[i].push(idx);
       }
     });
     const blockTd = (i, idx) => {
@@ -13816,6 +13839,7 @@ function timelineTable(res, tlMode) {
       if (!b) return '';
       const shs = shieldRows[i].filter(r => r >= b.start && r <= b.end);
       const dgs = disguiseRows[i].filter(r => r >= b.start && r <= b.end);
+      const mns = mnRows[i].filter(r => r >= b.start && r <= b.end);
       let moveHtml = '';
       if (b.ev) {
         moveHtml = mvChip(b.ev.move);
@@ -13837,12 +13861,13 @@ function timelineTable(res, tlMode) {
       if (!b.ev) moveHtml = stn === b.end - b.start + 1 ? stallHtml : (b.idle ? stallHtml : '…' + stallHtml);
       else if (stn) moveHtml = stallHtml + '<br>' + moveHtml;   // 硬直が明けてから出したわざ
       // 待ちの空セルは枠なし・通常の罫線で1行ずつ区切る(シールド類は防いだSPと同じ段に出る)
-      if (b.idle) return `<td class="ev ${i ? 'r' : 'l'}">${shs.length ? '<span class="shield">🛡シールド</span>' : ''}${dgs.length ? '<span class="shield">👻ばけのかわ 防⬇</span>' : ''}${moveHtml}</td>`;
+      if (b.idle) return `<td class="ev ${i ? 'r' : 'l'}">${shs.length ? '<span class="shield">🛡シールド</span>' : ''}${dgs.length ? '<span class="shield">👻ばけのかわ 防⬇</span>' : ''}${moveHtml}${mns.length ? ' ' + MN_CHIP : ''}</td>`;
       // 時系列順に上から並べる: シールド類は防いだSPアタックの段、わざ名はダメージ発生の段
       const er = b.evRow != null ? b.evRow : b.end;
       const items = shs.map(r => ({ row: r, h: '<span class="shield">🛡シールド</span>' }));
       dgs.forEach(r => items.push({ row: r, h: '<span class="shield">👻ばけのかわ 防⬇</span>' }));
       items.push({ row: er + 0.5, h: moveHtml });
+      mns.forEach(r => items.push({ row: r + 0.7, h: ' ' + MN_CHIP }));
       items.sort((a, b2) => a.row - b2.row);
       const inner = items.map(x => x.h).join('');
       // わざ名は発動行の位置(枠の上端/下端)へ寄せる(シールド併記時は行順の積み上げで表現)

@@ -791,8 +791,16 @@ const ivFloorOf = (key, shadow) => {
 const lvFloorOf = key => (!isMega(key) && D.pokemon[key] && D.pokemon[key].lvf) || 1;
 
 // ---- 実数値・ダメージ(エンジンと同じ式を使う=食い違い禁止) ----
-const statsOf = (key, ivs, level, shadow) =>
-  E.buildStats(D, { key, ivs, level, shadow });
+// メテノ(コア)はバトル開始時にりゅうせいになり、HPが半分を切るまで攻撃・防御はりゅうせいの値(2026-12-10)。
+// CP・HPはコアのまま。ダメージ・境目はバトル開始時(りゅうせい)の攻撃・防御で数える(atk/def をりゅうせいに差し替え)。
+// 順位(SCP)はボックスの姿＝コアで数える(core に控えて scpRaw が使う)
+const mnStats = (key, ivs, level, st) => {
+  if (key !== 'minior_core' || !E.meteorStats) return st;
+  const ms = E.meteorStats(D, { ivs, level, cap: capV() || 0 });
+  if (ms) { st.core = { atk: st.atk, def: st.def }; st.atk = ms.atk; st.def = ms.def; }
+  return st;
+};
+const statsOf = (key, ivs, level, shadow) => mnStats(key, ivs, level, E.buildStats(D, { key, ivs, level, shadow }));
 const dmgOf = (mv, atS, dfS) =>
   E.damage(D, mv, { ...atS, buffs: [0, 0] }, { ...dfS, buffs: [0, 0] });
 
@@ -941,7 +949,7 @@ function ivTable() {
   return rows;
 }
 // SCP(総合的な強さ)。個体値チェッカーと同じ式(実数値積の2/3乗÷10)
-const scpRaw = st => st.atk * st.def * st.hp;
+const scpRaw = st => (st.core ? st.core.atk * st.core.def : st.atk * st.def) * st.hp;
 const scpOf = st => Math.floor(Math.pow(scpRaw(st), 2 / 3) / 10);
 // ブレイクする個体(段を1つ動かせる個体)をSCPの高い順に集める。代表(rep)は最上位=SCP最大
 function breakCandsGive(mv, foe, dNow) {
@@ -1271,7 +1279,9 @@ function foeTable(key, shadow) {
     if (li < 0 || LV[li] < lvFloorOf(key)) continue;
     const c = D.cpm[String(LV[li])];
     const atk = (p.a + a) * c * sA, def = (p.df + d) * c * sD, hp = Math.floor((p.h + h) * c);
-    rows.push({ ivs: [a, d, h], level: LV[li], atk, def, hp, s: Math.floor(Math.pow(atk * def * hp, 2 / 3) / 10) });
+    const row = { ivs: [a, d, h], level: LV[li], atk, def, hp, s: Math.floor(Math.pow(atk * def * hp, 2 / 3) / 10) };
+    if (key === 'minior_core') { const m = mnStats(key, [a, d, h], LV[li], { atk, def }); row.atk = m.atk; row.def = m.def; }   // 順位はコア・実数値はりゅうせい
+    rows.push(row);
   }
   rows.sort((x, y) => y.s - x.s);
   let rk = 0;
