@@ -179,7 +179,7 @@ CHECKS = {
     # バトルルールの検査(2026-09-22): シナリオ6本＝期待値との突き合わせ／ランダム＝種固定で600戦回して違反0
     'rules-scn': sub_check('.claude/checks/rules/scncheck.py', [], 'バトルルールのシナリオ検査'),
     'rules-random': sub_check('.claude/checks/rules/randcheck.py', ['--n', '600', '--seed', '1', '--ms', '60000'], 'バトルルールのランダム検査'),
-    'iv-calc': page_check('.claude/checks/iv-check.html', 18),
+    'iv-calc': page_check('.claude/checks/iv-check.html', 29),
     'mega-cap': page_check('.claude/checks/megacap-check.html', 31, 60000),
     'raid-engine': page_check('.claude/checks/raid-check.html', 10),
     'max-attacker': page_check('.claude/checks/max-check.html', 10),
