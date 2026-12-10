@@ -101,7 +101,7 @@ window.__scenario = function (orig) {
       const L = legs[k], res = L.res, rows = res.rows, N = legs[k + 1], Pv = k ? legs[k - 1] : null;
       const idx = [L.myIdx, L.foeIdx], P = [ros[0][idx[0]], ros[1][idx[1]]];
       if (!P[0] || !P[1]) { viol(b, 'END', `対面${k}: 場のポケモンが不明`); return; }
-      const aeg = P.some(x => x.m.key === 'aegislash_shield');   // ギルガルドはフォルムで実数値が変わるのでダメージ・CMPの検算は飛ばす
+      const aeg = P.some(x => x.m.key === 'aegislash_shield' || x.m.key === 'minior_core');   // ギルガルド・メテノ(りゅうせい⇄コア・2026-12-10)はフォルムで実数値が変わるのでダメージ・CMPの検算は飛ばす
       const legStartClock = L.base + GB_SP_TURNS * spCum + L.extra;
       if (legStartClock >= GB_ROUND_TURNS) viol(b, 'A2', `対面${k}が制限時間のあとに始まった(時計${legStartClock})`);
       if (Pv && L.base !== Pv.base + Pv.res.turns) viol(b, 'A1', `対面${k}: ターンの通し番号がずれた`);

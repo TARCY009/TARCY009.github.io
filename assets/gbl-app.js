@@ -599,7 +599,8 @@ const KEYS = Object.keys(D.pokemon).filter(k => D.pokemon[k].r && k !== 'ditto' 
 // 検索で選べるのは未実装(r=0)も含めた全ポケモン(2026-09-04タダシさん指示「実装直前の動画で使う」)。
 // バトル中の内部フォルム・重複(hid=1)だけは出さない。環境一覧・対策さがし・ランキングの候補(KEYS)は従来どおり実装済みだけ
 // **メタモン・ヌケニンはトレーナーバトルで使えない**ので候補に出さない(2026-09-22タダシさん確定のバトルルール)
-const PVP_BAN = new Set(['ditto', 'shedinja']);
+// メテノ(りゅうせい)はバトル中だけの姿(ボックスではコア)。コアを選べばバトル開始時にりゅうせいになる(エンジンの meteorStats)ので、単独では選ばせない(2026-12-10)
+const PVP_BAN = new Set(['ditto', 'shedinja', 'minior_meteor']);
 const KEYS_ALL = Object.keys(D.pokemon).filter(k => !D.pokemon[k].hid && !PVP_BAN.has(k));
 const isUnreleased = k => !!(D.pokemon[k] && !D.pokemon[k].r);
 const UNREL_TAG = '<i class="unrel" title="ゲームにまだ実装されていないポケモンです。データ元の性能（変わることがあります）で計算します">未実装</i>';

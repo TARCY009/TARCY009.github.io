@@ -9,7 +9,7 @@ const [PV, GO] = await Promise.all([
   fetch('/godata.json').then(r => r.json()),
 ]);
 const $ = id => document.getElementById(id);
-const PVP_BAN = new Set(['ditto', 'shedinja']);   // GBLシミュレーターと同じ（戦えないポケモン）
+const PVP_BAN = new Set(['ditto', 'shedinja', 'minior_meteor']);   // GBLシミュレーターと同じ（戦えないポケモン）
 const isMega = key => key.includes('_mega') || key.includes('_primal');
 
 // ---- 最終進化・伝説の印は ジム・レイド側のデータ(godata)から名前で借りる（ステータス図鑑と同じ流儀）。

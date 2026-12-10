@@ -284,7 +284,7 @@ for(const [t] of TYPES){
   WEAK_OF[t]=D.types.find(d=>Math.abs(E.effectiveness(D,t,[d])-1.6)<1e-9)||null;
 }
 // トレーナーバトルで使えないポケモン(GBLと同じ)
-const PVP_BAN=new Set(['ditto','shedinja']);
+const PVP_BAN=new Set(['ditto','shedinja','minior_meteor']);
 const isMegaKey=k=>/_mega|_primal/.test(k);
 const KEYS=Object.keys(D.pokemon).filter(k=>{const p=D.pokemon[k]; return p.r&&!p.hid&&!PVP_BAN.has(k);});
 

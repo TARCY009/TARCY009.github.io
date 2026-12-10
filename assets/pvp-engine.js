@@ -167,6 +167,24 @@
     return { atk: (bl.a + cfg.ivs[0]) * c, def: (bl.df + cfg.ivs[1]) * c };
   }
 
+  // メテノ(2026-12-08タダシさんの実測19回で確定・個体値チェッカーの「コア＋りゅうせい」と同じ式)。
+  // ボックスの姿はコア。トレーナーバトルではバトル開始時(場に出たとき)にHPが半分以上ならりゅうせい、
+  // HPが半分を切るとコアになる(りゅうせいには戻らない)。りゅうせいは攻撃・防御だけPLが上がり、HPはコアのまま。
+  // りゅうせいのPL ＝ 1＋floor(2×(M−1)×L÷C)÷2(L＝コアのPL、M・C＝りゅうせい・コアが切り捨て前のCPで上限以下に
+  // 収まるいちばん高いPL・PL55まで・55でも収まらなければ80・上限なし(マスター・ロケット団)は両方80)。
+  // そのあとCPが上限を超える間は0.5ずつ下げる
+  function meteorStats(D, cfg) {
+    const mt = D.pokemon['minior_meteor'], co = D.pokemon['minior_core'];
+    if (!mt || !co) return null;
+    const cap = cfg.cap || 0, iv = cfg.ivs;
+    const raw = (b, l) => { const c = D.cpm[String(l)]; return (b.a + iv[0]) * Math.sqrt(b.df + iv[1]) * Math.sqrt(b.h + iv[2]) * c * c / 10; };
+    const hi = b => { if (!cap || raw(b, 55) <= cap) return 80; let l = 55; while (l > 1 && raw(b, l) > cap) l -= 0.5; return l; };
+    let lv = Math.min(1 + Math.floor(2 * (hi(mt) - 1) * cfg.level / hi(co)) / 2, 55);
+    while (cap && lv > 1 && Math.max(10, Math.floor(raw(mt, lv))) > cap) lv -= 0.5;
+    const c = D.cpm[String(lv)];
+    return { atk: (mt.a + iv[0]) * c, def: (mt.df + iv[1]) * c, lv };
+  }
+
   function simulate(D, cfgL, cfgR, opt) {
     opt = opt || {};
     // 1つの対面の上限は実戦の制限時間と同じ540ターン(270秒・2026-09-22タダシさん指示。それまでは480＝240秒で「決着なし」にしていた)
@@ -230,6 +248,15 @@
           s.atk = s.bladeSt.atk; s.def = s.bladeSt.def;
           const bid = AEGIS_FAST_BLADE[s.fastId];
           if (bid) { s.fastId = bid; s.fast = D.moves[bid]; }
+        }
+      }
+      // メテノ: 場に出たときのHPが半分以上ならりゅうせい(攻撃・防御だけ差し替え・HPはコアのまま)。半分未満ならコアのまま
+      if (cfg.key === 'minior_core' && !cfg.statMult) {
+        const ms = meteorStats(D, cfg);
+        if (ms) {
+          s.mnCore = { atk: s.atk, def: s.def };
+          if (s.hp * 2 >= st.hp) { s.mn = 'meteor'; s.atk = ms.atk; s.def = ms.def; }
+          else s.mn = 'core';
         }
       }
       return s;
@@ -630,6 +657,15 @@
           if (s.hp <= 0) break;
         }
       }
+      // メテノ: ターンの終わりにHPが半分を切っていたら、りゅうせい→コア(戻らない)。最後の行に印(mnTo)だけ残す
+      for (let i = 0; i < 2; i++) {
+        const s = sides[i];
+        if (s.mn === 'meteor' && s.hp > 0 && s.hp * 2 < s.hpMax) {
+          s.mn = 'core'; s.atk = s.mnCore.atk; s.def = s.mnCore.def;
+          const last = rows[rows.length - 1];
+          if (last) (last.mnTo || (last.mnTo = [null, null]))[i] = 'core';
+        }
+      }
       if (sides[0].hp <= 0 || sides[1].hp <= 0) break;
       if (stopAt && turn >= stopAt) break;   // 途中で打ち切る(交代・分岐のため)
     }
@@ -702,6 +738,6 @@
     return res;
   }
 
-  window.PvpEngine = { buildStats, damage, effectiveness, buffMult, buffAdj, simulate, chooseThrows, simulateAuto,
+  window.PvpEngine = { buildStats, meteorStats, damage, effectiveness, buffMult, buffAdj, simulate, chooseThrows, simulateAuto,
                        MEGA_MULT, MEGA_LV_DEF, CHARGE_PW };
 })();

@@ -2255,6 +2255,8 @@ sugg.addEventListener('click',e=>{
 });
 // fromSearch=false(順位表の行から): 同じ系統なので入手方法(最低個体値)は選んだままにする
 function selectPoke(p, fromSearch){
+  // メテノ(りゅうせい)はバトル中の姿(ボックスはコア)。選ばれたらコアにして「コア＋りゅうせい」を開く(2026-12-10)
+  if(p && p.i===MINIOR.met && IDX[MINIOR.core]!=null){ p=POKE[IDX[MINIOR.core]]; if(!MN_LG[state.both]) state.both='mn'; if(typeof syncLgAct==='function') syncLgAct(); }
   state.p=p;
   q.value=state.p.n;
   syncQclr();

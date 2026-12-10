@@ -180,7 +180,7 @@ CHECKS = {
     'rules-scn': sub_check('.claude/checks/rules/scncheck.py', [], 'バトルルールのシナリオ検査'),
     'rules-random': sub_check('.claude/checks/rules/randcheck.py', ['--n', '600', '--seed', '1', '--ms', '60000'], 'バトルルールのランダム検査'),
     'iv-calc': page_check('.claude/checks/iv-check.html', 18),
-    'mega-cap': page_check('.claude/checks/megacap-check.html', 27, 60000),
+    'mega-cap': page_check('.claude/checks/megacap-check.html', 30, 60000),
     'raid-engine': page_check('.claude/checks/raid-check.html', 10),
     'max-attacker': page_check('.claude/checks/max-check.html', 10),
     'gym-attack': page_check('.claude/checks/gym-check.html', 15, 60000),

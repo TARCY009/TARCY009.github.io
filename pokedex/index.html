@@ -579,6 +579,8 @@ function buildDex(){
     if(e){ e.go=k; e.fe=v.fe?1:0; e.lg=v.lg?1:0; e.mega=!!v.mega; if(v.un) e.un=1; if(v.cv) e.cv=1; }
     else m.set(v.n,{name:v.n,go:k,pvp:null,ty:v.ty,a:v.a,df:v.df,h:v.h,dex:9999,fe:v.fe?1:0,lg:v.lg?1:0,mega:!!v.mega,un:v.un?1:0,cv:v.cv?1:0});
   }
+  // メテノ(りゅうせい)はバトル中の姿で、未実装ではない(ボックスはコア・2026-12-10タダシさん指示)
+  { const mt=PVP.pokemon.minior_meteor, e=mt&&m.get(mt.n); if(e) e.un=0; }
   // PvP側にしかないフォルムは、括弧を除いたベース名でPvE側から最終進化・伝説の印を借りる
   const goByName=new Map(Object.values(GO.pokemon).map(v=>[v.n,v]));
   for(const e of m.values()){
