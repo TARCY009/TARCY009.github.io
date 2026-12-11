@@ -104,7 +104,14 @@ jobs:
       # それでも直らない「止める」が残ったときだけ公開しない（データは前の日のまま）。直したこと・残ったことはお知らせと
       # .github/inspect_report.json（チャットの始めの知らせ）に出す
       - name: 画面なしブラウザを入れる（データの自動点検用）
-        run: npx -y playwright@1 install --with-deps --only-shell chromium
+        # 取り寄せ先の一時的な不調で失敗することがある（2026-12-11に1回あった）ので、30秒おいて3回まで試す
+        run: |
+          for i in 1 2 3; do
+            npx -y playwright@1 install --with-deps --only-shell chromium && exit 0
+            echo "画面なしブラウザの取り込みに失敗（${i}回目）。30秒後にやり直します"
+            sleep 30
+          done
+          exit 1
 
       - name: データの自動点検（止める項目があれば公開しない）
         id: inspect
@@ -188,7 +195,14 @@ jobs:
       # 数字は各ツール本体を画面なしブラウザで開き、ランキングの出口から集める（ツールと同じ計算・食い違い禁止）
       - name: 画面なしブラウザを入れる（1ポケモン1ページ用）
         if: (vars.POKEPAGE == 'on' || vars.POKEPAGE == 'test') && hashFiles('pokepage/hold-all.txt') == ''
-        run: npx -y playwright@1 install --with-deps --only-shell chromium
+        # 取り寄せ先の一時的な不調で失敗することがある（2026-12-11に1回あった）ので、30秒おいて3回まで試す
+        run: |
+          for i in 1 2 3; do
+            npx -y playwright@1 install --with-deps --only-shell chromium && exit 0
+            echo "画面なしブラウザの取り込みに失敗（${i}回目）。30秒後にやり直します"
+            sleep 30
+          done
+          exit 1
 
       # 出口の数字が画面と同じかを先に確かめる。ずれていたらページは作らない
       - name: 答え合わせ（各ツールの出口＝画面の数字か）

@@ -55,7 +55,14 @@ jobs:
       # データの自動点検（2026-12-02・.claude/rules/data.md）。環境リストと確定わざ構成も全ツールの計算に効くので、
       # 公開の前に点検し、「止める」が1件でもあれば公開しない
       - name: 画面なしブラウザを入れる（データの自動点検用）
-        run: npx -y playwright@1 install --with-deps --only-shell chromium
+        # 取り寄せ先の一時的な不調で失敗することがある（2026-12-11に1回あった）ので、30秒おいて3回まで試す
+        run: |
+          for i in 1 2 3; do
+            npx -y playwright@1 install --with-deps --only-shell chromium && exit 0
+            echo "画面なしブラウザの取り込みに失敗（${i}回目）。30秒後にやり直します"
+            sleep 30
+          done
+          exit 1
 
       - name: データの自動点検（止める項目があれば公開しない）
         id: inspect
