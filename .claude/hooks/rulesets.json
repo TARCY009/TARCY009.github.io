@@ -12,6 +12,7 @@
     "mock-fx",
     "mock-sp",
     "mock-skip",
+    "mock-random",
     "exit-gbl",
     "rocket-rank",
     "mega-cap"

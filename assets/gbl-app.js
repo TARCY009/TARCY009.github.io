@@ -7014,7 +7014,7 @@ function rbRender(body, bt, picks, foes, extra) {
   // ⚠ 0ターン目でも「途中の操作」なら演出をやり直さない(2026-09-07タダシさん報告)。
   //   開幕直後に⇄で交代すると RBV.cur が 0 のままなので、ここで演出を未再生に戻すと
   //   VSカードからの再生し直しになり「最初からやり直し」に見えていた
-  if (RBV.cur === 0 && !RBV.keepFx) { RBV.fxDone.clear(); RBV.pvDone.clear(); RBV.sndDone.clear(); RBV.hpSnap = null; RBV.hudLi = null; RBV.endFx = null; RBV.endSnd = null; }   // 最初からの再生(スタート・↻)だけ
+  if (RBV.cur === 0 && !RBV.keepFx && !(RBUI.open && RBUI.pts[RBUI.open])) { fxDrop(); RBV.fxDone.clear(); RBV.pvDone.clear(); RBV.sndDone.clear(); RBV.hpSnap = null; RBV.hudLi = null; RBV.endFx = null; RBV.endSnd = null; }   // 最初からの再生(スタート・↻)だけ・途中の演出も降ろす
   RBV.keepFx = false;
   // ⚠ 1手ずつの再生中は advance() に任せる＝**行 → 演出 → 行**の順で出す(2026-09-07タダシさん指示)。
   //   ここで revealTo すると、決断に答えた瞬間に「SP・たおした・次のポケモン」の行が
@@ -12940,7 +12940,10 @@ function gbRender(body, bt, picks, foes) {
   // ⚠ 0ターン目でも「途中の操作」なら演出をやり直さない(2026-09-07タダシさん報告)。
   //   開幕直後に⇄で交代すると RBV.cur が 0 のままなので、ここで演出を未再生に戻すと
   //   VSカードからの再生し直しになり「最初からやり直し」に見えていた
-  if (RBV.cur === 0 && !RBV.keepFx) { RBV.fxDone.clear(); RBV.pvDone.clear(); RBV.sndDone.clear(); RBV.hpSnap = null; RBV.hudLi = null; RBV.endFx = null; RBV.endSnd = null; RBV.endPanel = null; gbEndHide(); }   // 最初からの再生(スタート・↻)だけ
+  // ⚠ 最初からの再生では、流れている途中・待っている演出も降ろす(fxDrop・2026-12-11の点検で発見)。
+  //   演出の途中で巻き戻しで0ターン目まで戻すと、VSの演出が前の演出の列の後ろに並び、数ターン遅れて出ていた
+  // ⚠ 0ターン目のチップへの巻き戻し(見返し)は「最初からの再生」ではない＝出した演出の記録は消さない(演出は流さず一度に出すので、消すとVSが未再生のまま残る)
+  if (RBV.cur === 0 && !RBV.keepFx && !(RBUI.open && RBUI.pts[RBUI.open])) { fxDrop(); RBV.fxDone.clear(); RBV.pvDone.clear(); RBV.sndDone.clear(); RBV.hpSnap = null; RBV.hudLi = null; RBV.endFx = null; RBV.endSnd = null; RBV.endPanel = null; gbEndHide(); }   // 最初からの再生(スタート・↻)だけ
   RBV.keepFx = false;
   // ⚠ 1手ずつの再生中は advance() に任せる＝**行 → 演出 → 行**の順で出す(2026-09-07タダシさん指示)。
   //   ここで revealTo すると、決断に答えた瞬間に「SP・たおした・次のポケモン」の行が

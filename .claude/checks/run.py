@@ -190,6 +190,8 @@ CHECKS = {
     'mock-sp': sub_check('.claude/checks/mock-sp.py', ['--quick'], '模擬戦のSPアタックの通し検査'),
     # ⏩決断まで・⏸の通し検査(2026-09-25の点検で見つけた3件の再発防止): 決着パネルが出る・威力調整を通る・演出の列が空回りしない
     'mock-skip': sub_check('.claude/checks/mock-skip.py', ['--quick'], '模擬戦の⏩決断まで・⏸の通し検査'),
+    # 模擬戦をランダムな操作で通す(2026-12-11の点検で「巻き戻しで最初まで戻すとVSの演出が遅れる」を見つけた種7)。演出の取りこぼし・止まる・エラーを見る
+    'mock-random': sub_check('.claude/checks/mock-random.py', ['--seed', '7'], '模擬戦のランダム操作の通し検査', 300),
     # メガの＋わざ・未実装メガのデータ点検(2026-10-14): 半角＋・表の＋わざ・発表値・実装前メガの漏れ・名前の重複
     'mega-plus-data': sub_check('.claude/checks/mega-plus-data.py', [], 'メガの＋わざのデータ点検', 120),
     'exit-rank': page_check('.claude/checks/exit-check.html?only=rank', 20, 120000),
