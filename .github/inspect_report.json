@@ -1,9 +1,9 @@
 {
- "time": "2026-12-12 08:45",
+ "time": "2026-12-12 19:56",
  "base": "HEAD",
  "hash": "afbcda1c0c198a2f",
- "status": "stop",
- "stop": 1,
+ "status": "ok",
+ "stop": 0,
  "warn": 0,
  "items": [
   {
@@ -64,15 +64,11 @@
   },
   {
    "code": "I7",
-   "level": "止める",
-   "msg": "答え合わせの不合格 1件（19件中）",
-   "detail": [
-    "✖ rocket-rank: .claude/checks/rocket-check.html が最後まで動きませんでした\n    実行中…\n    /* 2026-10-23の点検で作った答え合わせ（R団戦タイプ別火力ランキング・ロケット団 1対1ランキングの画像）。\n    ① /rocket/type/ の一覧を、ページとは別に書いた計算（pvp_data.json から直接・PvpEngine は使わない）と全件くらべる\n    ② /rocket/type/ のグラフ画像（1980・1920）で、見出し・TOP10の札が右上の札に重ならない／枠からはみ出さない\n    ③ /rocket/ 1対1ランキングの画像（rkImgSVG）が画面の上位10行と同じ（名前・DPT・秒数・★）で、\n    見出しの「人と何匹目」が正しく、文字が棒・右端・右上の札にかからない\n    ④ 計算し直しているあいだは「画像を保存」を出さない（前のあいての数字で保存しない）\n    答え（比べ方）を変えるときは必ずタダシさんに確認すること。 */"
-   ],
+   "level": "確認済み",
+   "msg": "答え合わせ19種類がすべて合格",
+   "detail": [],
    "more": 0,
-   "fix": [
-    "rebuild"
-   ]
+   "fix": []
   },
   {
    "code": "I8",
@@ -108,19 +104,12 @@
   "I1": 0.0,
   "I2": 0.3,
   "I3": 0.0,
-  "I4": 0.5,
+  "I4": 0.3,
   "I5": 0.0,
-  "I6": 12.6,
-  "I7": 151.4,
-  "I8": 1.2,
+  "I6": 17.2,
+  "I7": 217.7,
+  "I8": 0.5,
   "I9": 0.0
  },
- "fixed": [
-  {
-   "fix": "rebuild",
-   "ok": false,
-   "msg": "作り直しが build_mega_preview.py で失敗: st.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 521: <none>\n",
-   "round": 1
-  }
- ]
+ "fixed": []
 }
